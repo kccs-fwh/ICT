@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>F6 ICT Elective C — Chapter 2: Program Testing and Debugging (II)</title>
+<style>
+  :root {
+    --bg: #eef2f6;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #cbd5e1;
+    --primary: #2563eb;
+    --primary-soft: #dbeafe;
+    --primary-dark: #1d4ed8;
+    --accent: #0d9488;
+    --accent-soft: #ccfbf1;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --shadow: 0 24px 55px -15px rgba(15, 23, 42, 0.16);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #020617;
+    --surface: #0f172a;
+    --surface-2: #1e293b;
+    --surface-3: #334155;
+    --text: #f8fafc;
+    --text-muted: #cbd5e1;
+    --border: #334155;
+    --primary: #3b82f6;
+    --primary-soft: rgba(59, 130, 246, 0.2);
+    --primary-dark: #60a5fa;
+    --accent: #14b8a6;
+    --accent-soft: rgba(20, 184, 166, 0.2);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.2);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.2);
+    --success: #4ade80;
+    --success-soft: rgba(74, 222, 128, 0.2);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.2);
+    --code-bg: #020617;
+    --code-text: #f1f5f9;
+    --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.25s ease, color 0.25s ease;
+    user-select: none;
+  }
+
+  /* Top Presenter HUD */
+  .topbar {
+    height: 58px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 30;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .hud-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hud-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .hud-btn:hover { background: var(--surface-3); transform: translateY(-1px); }
+  .hud-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .slide-counter {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-muted);
+    min-width: 78px;
+    text-align: center;
+  }
+
+  /* Progress Bar */
+  .progress-track {
+    height: 5px;
+    background: var(--surface-3);
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    width: 5%;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Stage — enlarged generously for classroom projection */
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 24px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .deck {
+    width: 100%;
+    max-width: 1480px;
+    height: 100%;
+    max-height: 860px;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 34px 48px 32px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(40px) scale(0.985);
+    transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+    user-select: text;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0) scale(1);
+    z-index: 2;
+  }
+
+  .slide.prev {
+    opacity: 0;
+    transform: translateX(-40px) scale(0.985);
+  }
+
+  /* Stagger animation on active slide */
+  .slide.active .anim {
+    animation: fadeSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .slide.active .d1 { animation-delay: 0.05s; }
+  .slide.active .d2 { animation-delay: 0.12s; }
+  .slide.active .d3 { animation-delay: 0.19s; }
+  .slide.active .d4 { animation-delay: 0.26s; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.88); opacity: 0; }
+    70% { transform: scale(1.03); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .shake { animation: shake 0.38s ease; }
+  .pop-in { animation: popIn 0.3s ease; }
+
+  /* Slide Header */
+  .slide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--surface-3);
+    flex-shrink: 0;
+  }
+
+  .section-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .section-pill.teal { background: var(--accent-soft); color: var(--accent); }
+  .section-pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .section-pill.purple { background: var(--purple-soft); color: var(--purple); }
+  .section-pill.danger { background: var(--danger-soft); color: var(--danger); }
+
+  .slide-title {
+    font-size: 36px;
+    font-weight: 850;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
+    margin-top: 8px;
+  }
+
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 0;
+  }
+
+  /* Layout helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-12 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 26px; }
+  .grid-21 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 26px; }
+
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+  }
+  .card h3 {
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card p, .card li {
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+  .card ul { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .card strong { color: var(--text); }
+
+  .highlight-box {
+    border-left: 5px solid var(--primary);
+    background: var(--primary-soft);
+    padding: 16px 20px;
+    border-radius: 0 14px 14px 0;
+    font-size: 17.5px;
+    line-height: 1.55;
+  }
+  .highlight-box.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .highlight-box.teal { border-left-color: var(--accent); background: var(--accent-soft); }
+  .highlight-box.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+  .highlight-box.purple { border-left-color: var(--purple); background: var(--purple-soft); }
+
+  .formula-bar {
+    background: var(--surface-2);
+    border: 2px dashed var(--primary);
+    border-radius: 14px;
+    padding: 14px 20px;
+    font-family: var(--font-mono);
+    font-size: 18.5px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--primary-dark);
+  }
+
+  /* Code Blocks */
+  pre, .code-box {
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-family: var(--font-mono);
+    font-size: 17px;
+    line-height: 1.6;
+    border-radius: 14px;
+    padding: 18px 22px;
+    overflow-x: auto;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+  code.inline {
+    font-family: var(--font-mono);
+    background: var(--surface-3);
+    color: var(--text);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.92em;
+    font-weight: 700;
+  }
+  .kw { color: #c084fc; font-weight: 700; }
+  .fn { color: #60a5fa; }
+  .str { color: #4ade80; }
+  .num { color: #fbbf24; }
+  .cmt { color: #94a3b8; font-style: italic; }
+  .err-hl { background: rgba(239, 68, 68, 0.28); border-bottom: 2.5px wavy #f87171; padding: 0 3px; border-radius: 3px; }
+
+  /* Buttons */
+  .btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 11px;
+    padding: 11px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn.secondary { background: var(--surface-3); color: var(--text); }
+  .btn.teal { background: var(--accent); }
+  .btn.warn { background: var(--warn); color: #fff; }
+  .btn.danger { background: var(--danger); }
+  .btn.purple { background: var(--purple); }
+  .btn.sm { padding: 8px 15px; font-size: 14.5px; border-radius: 9px; }
+
+  /* Slide 1 Title Hero */
+  .hero-wrap {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.15fr 0.95fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .hero-title {
+    font-size: 54px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin: 16px 0;
+  }
+  .hero-grad {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    font-size: 21px;
+    color: var(--text-muted);
+    line-height: 1.55;
+    margin-bottom: 28px;
+  }
+  .roadmap-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .roadmap-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px 18px;
+    border-radius: 14px;
+    transition: transform 0.2s ease;
+  }
+  .roadmap-item:hover { transform: translateX(5px); }
+  .roadmap-num {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 17px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Bit Boxes & Float Range */
+  .bit-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin: 14px 0;
+    flex-wrap: wrap;
+  }
+  .bit-cell {
+    width: 54px; height: 64px;
+    border-radius: 11px;
+    background: var(--code-bg);
+    color: #38bdf8;
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 800;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #334155;
+    transition: all 0.25s ease;
+  }
+  .bit-cell.carry {
+    border-color: var(--danger);
+    color: #fca5a5;
+    background: #450a0a;
+    transform: scale(1.08);
+  }
+  .bit-cell span { font-size: 11px; color: #94a3b8; font-weight: 700; }
+
+  .range-bar {
+    height: 36px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ef4444 0%, #f59e0b 12%, #22c55e 25%, #22c55e 75%, #f59e0b 88%, #ef4444 100%);
+    position: relative;
+    margin: 22px 0 12px;
+    border: 2px solid var(--border);
+  }
+  .range-marker {
+    position: absolute;
+    top: -9px;
+    width: 20px;
+    height: 50px;
+    background: var(--text);
+    border: 3px solid var(--surface);
+    border-radius: 7px;
+    transform: translateX(-50%);
+    transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Digit Slicer */
+  .digit-stage {
+    background: var(--code-bg);
+    color: #f8fafc;
+    border-radius: 16px;
+    padding: 24px 28px;
+    font-family: var(--font-mono);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .digit-display {
+    font-size: 46px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    letter-spacing: 0.02em;
+  }
+  .digits-kept {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: 2px solid rgba(56, 189, 248, 0.45);
+    transition: all 0.3s ease;
+  }
+  .knife-line {
+    width: 4px;
+    height: 58px;
+    background: #f43f5e;
+    margin: 0 10px;
+    box-shadow: 0 0 14px #f43f5e;
+  }
+  .digits-cut {
+    color: #94a3b8;
+    transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    display: inline-block;
+  }
+  .digits-cut.sliced {
+    color: #f87171;
+    opacity: 0.42;
+    transform: translateY(12px) rotate(6deg);
+    text-decoration: line-through;
+  }
+  .numline-wrap {
+    position: relative;
+    height: 84px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 36px;
+    display: flex;
+    align-items: center;
+  }
+  .numline-axis {
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    position: relative;
+  }
+  .nl-tick {
+    position: absolute;
+    top: -8px;
+    width: 3px;
+    height: 20px;
+    background: var(--text-muted);
+  }
+  .nl-label {
+    position: absolute;
+    top: 18px;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
+  .nl-dot {
+    position: absolute;
+    top: -10px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nl-dot.true-val { background: var(--warn); border: 3px solid #fff; z-index: 2; }
+  .nl-dot.stored-val { background: var(--primary); border: 3px solid #fff; z-index: 3; width: 26px; height: 26px; top: -11px; }
+
+  /* Execution Pipeline */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 10px 0;
+  }
+  .pipe-node {
+    flex: 1;
+    background: var(--surface-2);
+    border: 2.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 14px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 800;
+    transition: all 0.3s ease;
+  }
+  .pipe-node.ok { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+  .pipe-node.fail { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+  .pipe-node.warn { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+  .pipe-arrow { font-size: 22px; font-weight: 900; color: var(--text-muted); }
+
+  /* Mini-IDE Debugger */
+  .ide-shell {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 16px;
+    border: 1.5px solid #334155;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .ide-toolbar {
+    background: #1e293b;
+    padding: 12px 18px;
+    border-bottom: 1px solid #334155;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ide-main {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    flex: 1;
+    min-height: 0;
+  }
+  .ide-code {
+    padding: 12px 0;
+    font-family: var(--font-mono);
+    font-size: 16.5px;
+    line-height: 1.55;
+    overflow-y: auto;
+    border-right: 1px solid #334155;
+  }
+  .ide-line {
+    display: flex;
+    align-items: center;
+    padding: 5px 16px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    white-space: pre;
+  }
+  .ide-line:hover { background: rgba(255, 255, 255, 0.06); }
+  .ide-line.current { background: rgba(250, 204, 21, 0.22); border-left: 4px solid #facc15; padding-left: 12px; }
+  .ide-line.paused-bp { background: rgba(239, 68, 68, 0.25); border-left: 4px solid #ef4444; padding-left: 12px; }
+  .bp-gutter {
+    width: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 8px;
+  }
+  .bp-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid #475569;
+    transition: all 0.15s ease;
+  }
+  .ide-line.has-bp .bp-dot {
+    background: #ef4444;
+    border-color: #fca5a5;
+    box-shadow: 0 0 10px #ef4444;
+  }
+  .ln-num { width: 30px; color: #64748b; user-select: none; }
+
+  .ide-side {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .ide-panel {
+    padding: 14px 18px;
+    border-bottom: 1px solid #334155;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .ide-panel:last-child { border-bottom: none; }
+  .ide-panel-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .var-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 15.5px;
+  }
+  .var-table th, .var-table td {
+    text-align: left;
+    padding: 7px 10px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .var-changed {
+    animation: varFlash 0.7s ease;
+    color: #fde047;
+    font-weight: 800;
+  }
+  @keyframes varFlash {
+    0% { background: rgba(250, 204, 21, 0.45); }
+    100% { background: transparent; }
+  }
+  .console-out {
+    font-family: var(--font-mono);
+    font-size: 15.5px;
+    color: #4ade80;
+    white-space: pre-wrap;
+    line-height: 1.55;
+  }
+
+  /* Tabs */
+  .tab-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Quiz / Q&A */
+  .quiz-opt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 17.5px;
+    font-weight: 650;
+    text-align: left;
+    width: 100%;
+    transition: all 0.15s ease;
+  }
+  .quiz-opt:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .quiz-opt.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+  .quiz-opt.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+  .opt-badge {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: var(--surface-3);
+    color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; flex-shrink: 0;
+  }
+
+  /* Reveal Box */
+  .reveal-box {
+    display: none;
+    margin-top: 12px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--success-soft);
+    border: 1.5px solid var(--success);
+    font-size: 17px;
+    line-height: 1.6;
+    animation: fadeSlideUp 0.28s ease;
+  }
+  .reveal-box.shown { display: block; }
+
+  /* Slide Overview Modal */
+  .overview-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.8);
+    backdrop-filter: blur(6px);
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+  }
+  .overview-modal.open { display: flex; }
+  .overview-grid {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    max-width: 1180px;
+    width: 100%;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 14px;
+  }
+  .ov-item {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .ov-item:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .ov-item.current { border-color: var(--primary); background: var(--primary-soft); }
+
+  /* Stub/Flag diagram */
+  .flow-box {
+    padding: 16px 18px;
+    border-radius: 12px;
+    border: 2.5px solid var(--border);
+    background: var(--surface);
+    font-weight: 800;
+    font-size: 17px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+  .flow-box.active-node {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: scale(1.03);
+  }
+  .flow-box.stub-node {
+    border-style: dashed;
+    border-color: var(--purple);
+    background: var(--purple-soft);
+  }
+
+  /* Data table styling */
+  .nice-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 17px;
+  }
+  .nice-table th, .nice-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .nice-table th {
+    font-weight: 800;
+    color: var(--text);
+    background: var(--surface-3);
+  }
+
+  @media (max-width: 960px) {
+    .hero-wrap, .grid-2, .grid-3, .grid-12, .grid-21, .ide-main { grid-template-columns: 1fr; }
+    .slide { padding: 22px; }
+    .hero-title { font-size: 36px; }
+    .slide-title { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">F6 ICT · Elective C</span>
+      <span>Ch 2: Program Testing &amp; Debugging (II)</span>
+    </div>
+    <div class="hud-controls">
+      <button class="hud-btn" id="btnOverview" title="Slide Grid (G)">☰ Slides</button>
+      <button class="hud-btn" id="btnTheme" title="Toggle Light/Dark Theme (T)">🌙 Dark</button>
+      <button class="hud-btn" id="btnFullscreen" title="Fullscreen (F)">⛶ Fullscreen</button>
+      <div style="width:1px; height:24px; background:var(--border); margin:0 4px;"></div>
+      <button class="hud-btn" id="btnPrev" title="Previous Slide (←)">◀ Prev</button>
+      <span class="slide-counter" id="slideCounter">1 / 21</span>
+      <button class="hud-btn active" id="btnNext" title="Next Slide (→ / Space)">Next ▶</button>
+    </div>
+  </header>
+
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- Main Stage -->
+  <main class="stage">
+    <div class="deck" id="deck">
+
+      <!-- SLIDE 1: TITLE -->
+      <section class="slide active" data-title="Title & Lesson Roadmap">
+        <div class="hero-wrap">
+          <div class="anim d1">
+            <span class="section-pill">HKDSE F6 ICT · Elective C (Ch 2)</span>
+            <h1 class="hero-title">Program Testing &amp; <span class="hero-grad">Debugging (II)</span></h1>
+            <p class="hero-sub">
+              From subtle numerical errors to live IDE breakpoints — learn how real programs fail, how to spot hidden bugs, and how to systematically verify Python code.
+            </p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <button class="btn" onclick="goSlide(1)">Start Lesson ▶</button>
+              <button class="btn secondary" onclick="goSlide(14)">IDE Debugger Demo 🐞</button>
+              <button class="btn secondary" onclick="goSlide(19)">Class Q&amp;A Quiz 🎯</button>
+            </div>
+            <p style="margin-top:20px; font-size:15px; color:var(--text-muted);">
+              Shortcuts: <code class="inline">←</code> <code class="inline">→</code> / <code class="inline">Space</code> navigate · <code class="inline">G</code> slide grid · <code class="inline">T</code> theme · <code class="inline">F</code> fullscreen
+            </p>
+          </div>
+          <div class="roadmap-card anim d2">
+            <div style="font-weight:800; font-size:15px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em;">Lesson Roadmap (21 Slides)</div>
+            <div class="roadmap-item">
+              <div class="roadmap-num">2.1</div>
+              <div>
+                <div style="font-weight:800; font-size:17.5px;">Types of Program Errors</div>
+                <div style="font-size:15px; color:var(--text-muted);">Overflow/Underflow · Truncation &amp; Rounding · Syntax, Logical, Run-time</div>
+              </div>
+            </div>
+            <div class="roadmap-item">
+              <div class="roadmap-num" style="background:var(--accent-soft); color:var(--accent);">2.2</div>
+              <div>
+                <div style="font-weight:800; font-size:17.5px;">Software Debugging Tools</div>
+                <div style="font-size:15px; color:var(--text-muted);">Test Data · Flags &amp; Stubs · Program Trace · Breakpoints</div>
+              </div>
+            </div>
+            <div class="roadmap-item">
+              <div class="roadmap-num" style="background:var(--warn-soft); color:var(--warn);">💬</div>
+              <div>
+                <div style="font-weight:800; font-size:17.5px;">2 In-Class Discussions</div>
+                <div style="font-size:15px; color:var(--text-muted);">Negative Rounding Trap &amp; Multi-Bug Code Hunt</div>
+              </div>
+            </div>
+            <div class="roadmap-item">
+              <div class="roadmap-num" style="background:var(--purple-soft); color:var(--purple);">Q&amp;A</div>
+              <div>
+                <div style="font-weight:800; font-size:17.5px;">Worked Examples &amp; Live Quiz</div>
+                <div style="font-size:15px; color:var(--text-muted);">3 HKDSE Walkthroughs + 5 Interactive Q&amp;A Questions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: REAL-WORLD FAILURES -->
+      <section class="slide" data-title="Why Debugging Matters">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill warn">Warm-Up · Real-World Context</span>
+            <h2 class="slide-title">When Tiny Bugs Cause Massive Failures</h2>
+          </div>
+        </div>
+        <div class="slide-body" style="justify-content:center;">
+          <div class="grid-3 anim d1">
+            <div class="card" style="border-top:5px solid var(--danger);">
+              <h3>🚀 Ariane 5 Rocket (1996)</h3>
+              <p style="margin-top:8px;">A <strong>64-bit float</strong> horizontal velocity was converted into a <strong>16-bit signed integer</strong> (max <code class="inline">32,767</code>).</p>
+              <p style="margin-top:10px;">The value exceeded <code class="inline">32,767</code> → <strong>Overflow Error</strong> → rocket self-destructed 37 seconds after launch ($370M lost).</p>
+            </div>
+            <div class="card" style="border-top:5px solid var(--warn);">
+              <h3>🎯 Patriot Missile (1991)</h3>
+              <p style="margin-top:8px;">Time in tenths of a second (<code class="inline">0.1</code>) cannot be stored exactly in 24-bit binary.</p>
+              <p style="margin-top:10px;">Repeated <strong>truncation error</strong> drifted by <code class="inline">0.34 s</code> over 100 hours, missing an incoming target by 600 meters.</p>
+            </div>
+            <div class="card" style="border-top:5px solid var(--primary);">
+              <h3>🏫 HKDSE Exam &amp; SBA</h3>
+              <p style="margin-top:8px;">A Python program that <strong>runs without crashing</strong> is NOT automatically correct!</p>
+              <p style="margin-top:10px;">Missing brackets, off-by-one loops, or mixing up <code class="inline">math.trunc()</code> and <code class="inline">round()</code> silently ruin results.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: WARM-UP ICEBREAKER POLL -->
+      <section class="slide" data-title="Warm-Up Icebreaker Poll">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill warn">⚡ Warm-Up · 30-Second Class Poll</span>
+            <h2 class="slide-title">Spot the Hidden Trap Before Running</h2>
+          </div>
+        </div>
+        <div class="slide-body" style="justify-content:center;">
+          <div class="card anim d1" style="padding:32px;">
+            <p style="font-size:21px; margin-bottom:16px;">Suppose a student writes this Python program to calculate the average of two test scores (<code class="inline">80</code> and <code class="inline">90</code>):</p>
+            <pre style="font-size:22px; padding:24px 28px;"><span class="kw">score1</span> = <span class="num">80</span>
+<span class="kw">score2</span> = <span class="num">90</span>
+<span class="kw">avg</span> = score1 + score2 / <span class="num">2</span>
+<span class="fn">print</span>(<span class="str">"Average:"</span>, avg)</pre>
+            <div style="margin-top:22px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+              <p style="font-size:20px; color:var(--text);"><strong>Question:</strong> Will Python crash, or what will it print? What kind of error is this?</p>
+              <button class="btn" onclick="toggleReveal('hookReveal')">Reveal Answer 💡</button>
+            </div>
+            <div class="reveal-box" id="hookReveal" style="font-size:19px;">
+              <strong>Output is <code class="inline">125.0</code>, NOT <code class="inline">85.0</code>!</strong><br/>
+              Python does <strong>not</strong> crash — there is no syntax error and no run-time error. Because <code class="inline">/</code> has higher precedence than <code class="inline">+</code> (<code class="inline">80 + 45.0 = 125.0</code>), this is a <strong>Logical Error</strong>. Fix: <code class="inline">(score1 + score2) / 2</code>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: 2.1A OVERFLOW & UNDERFLOW (CONCEPTS + 8-BIT LAB) -->
+      <section class="slide" data-title="2.1A Overflow & Underflow (8-Bit Lab)">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill">Section 2.1 · Types of Program Errors (A)</span>
+            <h2 class="slide-title">Overflow &amp; Underflow Errors</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-12" style="flex:1; align-items:stretch;">
+            <div style="display:flex; flex-direction:column; gap:18px; justify-content:center;" class="anim d1">
+              <div class="card">
+                <h3>📈 Overflow Error</h3>
+                <p>Occurs when a number <strong>exceeds the maximum range</strong> of values storable in a variable's data type — or accessing an item <strong>outside an array's index range</strong>.</p>
+              </div>
+              <div class="card">
+                <h3>📉 Underflow Error</h3>
+                <p>Occurs when a non-zero number is <strong>smaller than the minimum storable range</strong> in a variable's data type (precision is lost and it often becomes <code class="inline">0.0</code>).</p>
+              </div>
+            </div>
+
+            <!-- 8-bit Register Simulator -->
+            <div class="card anim d2" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <h3>🎛️ 8-Bit Unsigned Integer Lab (Range: 0–255)</h3>
+                <p style="margin-top:6px;">Watch what happens when an 8-bit register holds <strong>255</strong> (<code class="inline">1111 1111</code>) and you add <strong>+ 1</strong>:</p>
+              </div>
+              <div>
+                <div class="bit-row" id="bitRow"></div>
+                <div style="text-align:center; font-family:var(--font-mono); font-size:26px; font-weight:800; margin:10px 0;" id="int8ValDisplay">Decimal: 254</div>
+                <div style="display:flex; gap:12px; justify-content:center; margin:14px 0;">
+                  <button class="btn" onclick="stepInt8(1)">+ 1</button>
+                  <button class="btn secondary" onclick="stepInt8(-1)">- 1</button>
+                  <button class="btn secondary" onclick="resetInt8()">Reset to 254</button>
+                </div>
+              </div>
+              <div class="highlight-box warn" id="int8Status">
+                Status: Fits cleanly within 8-bit storable range (0 to 255).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: HOW BINARY STORES DECIMALS -->
+      <section class="slide" data-title="How Binary Numbers Store Decimals">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill">Section 2.1 · Data Representation Bridge</span>
+            <h2 class="slide-title">How Binary Numbers Store Decimals</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-12" style="flex:1; align-items:stretch;">
+            <!-- Left: Interactive Binary Fractions -->
+            <div class="card anim d1" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <h3>1️⃣ Binary Point &amp; Fractional Bits (Fixed-Point)</h3>
+                <p style="margin-top:6px;">Digits after the binary point (<code class="inline">.</code>) represent <strong>negative powers of 2</strong> (<code class="inline">0.5, 0.25, 0.125, 0.0625</code>). <strong>Click any bit</strong> to toggle it:</p>
+              </div>
+
+              <div>
+                <div class="bit-row" id="decBitRow" style="align-items:center; gap:7px;"></div>
+                <div style="text-align:center; font-family:var(--font-mono); font-size:21px; font-weight:800; margin:8px 0;" id="decBitSum">101.1100₂ = 4 + 1 + 0.5 + 0.25 = 5.75₁₀</div>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:10px 0;">
+                  <button class="btn sm" onclick="setDecPreset('5.75')">Example: 5.75₁₀</button>
+                  <button class="btn sm warn" onclick="setDecPreset('0.1')">Trap: 0.1₁₀</button>
+                  <button class="btn sm secondary" onclick="setDecPreset('0')">Clear</button>
+                </div>
+              </div>
+
+              <div class="highlight-box warn" id="decBitNote">
+                <strong>Exact:</strong> <code class="inline">5.75 = 5 + 1/2 + 1/4</code> fits cleanly in binary! Click <strong>Trap: 0.1₁₀</strong> to see what goes wrong with <code class="inline">0.1</code>.
+              </div>
+            </div>
+
+            <!-- Right: IEEE 754 Floating Point -->
+            <div class="card anim d2" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <h3>2️⃣ Floating-Point (<code class="inline">float</code> = 64-bit IEEE 754)</h3>
+                <p style="margin-top:6px;">To store both huge (<code class="inline">10³⁰⁸</code>) and tiny (<code class="inline">10⁻³⁰⁸</code>) numbers, computers use <strong>binary scientific notation</strong>:</p>
+                <div class="formula-bar" style="margin:12px 0; font-size:16.5px;">Value = (−1)<sup>Sign</sup> × (1.Mantissa)₂ × 2<sup>(Exponent − 1023)</sup></div>
+
+                <!-- 64-bit visual bar -->
+                <div style="display:flex; border-radius:10px; overflow:hidden; border:2px solid var(--border); font-family:var(--font-mono); font-weight:800; font-size:13.5px; text-align:center; margin:12px 0;">
+                  <div style="flex:1; background:var(--danger-soft); color:var(--danger); padding:10px 6px;">Sign<br/>1 bit</div>
+                  <div style="flex:2.6; background:var(--warn-soft); color:var(--warn); padding:10px 6px; border-left:2px solid var(--border); border-right:2px solid var(--border);">Exponent<br/>11 bits (Range)</div>
+                  <div style="flex:5; background:var(--primary-soft); color:var(--primary); padding:10px 6px;">Mantissa (Fraction)<br/>52 bits (Precision)</div>
+                </div>
+              </div>
+
+              <div class="highlight-box teal" style="font-size:16.5px;">
+                <strong>Worked Example (<code class="inline">5.75₁₀</code>):</strong><br/>
+                <code class="inline">5.75 = 101.11₂ = 1.0111₂ × 2²</code><br/>
+                • <strong>Sign:</strong> <code class="inline">0</code> (+) &nbsp;• <strong>Exponent:</strong> <code class="inline">2</code> (range limit → Overflow/Underflow)<br/>
+                • <strong>Mantissa:</strong> <code class="inline">0111000...</code> (52-bit limit → Rounding/Truncation)
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: 2.1A PYTHON FLOAT RANGE LAB -->
+      <section class="slide" data-title="2.1A Python Float Range Lab (Lab 2.1)">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill">Section 2.1 · Lab 2.1 (Textbook P. 54)</span>
+            <h2 class="slide-title">Python <code class="inline">float</code> Limits: Overflow &amp; Underflow</h2>
+          </div>
+        </div>
+        <div class="slide-body" style="justify-content:center;">
+          <div class="grid-2 anim d1" style="margin-bottom:4px;">
+            <div class="highlight-box">
+              <strong>Maximum storable Python <code class="inline">float</code>:</strong><br/>
+              <code class="inline" style="font-size:20px;">1.7976931348623157e+308</code>
+            </div>
+            <div class="highlight-box teal">
+              <strong>Minimum positive Python <code class="inline">float</code>:</strong><br/>
+              <code class="inline" style="font-size:20px;">2.2250738585072014e-308</code>
+            </div>
+          </div>
+
+          <div class="card anim d2" style="padding:28px;">
+            <h3>🧪 Interactive Python <code class="inline">float</code> Boundary Explorer</h3>
+            <div style="font-family:var(--font-mono); font-size:28px; font-weight:800; text-align:center; padding:18px; background:var(--code-bg); color:#38bdf8; border-radius:14px; margin:14px 0;" id="floatDisplay">1.7976931348623157e+308</div>
+            <div class="range-bar">
+              <div class="range-marker" id="floatMarker" style="left:84%;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:15px; color:var(--text-muted); font-family:var(--font-mono); font-weight:700;">
+              <span>Underflow (0.0)</span><span>Normal Storable Float Range</span><span>Overflow (inf)</span>
+            </div>
+            <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:20px 0 14px;">
+              <button class="btn danger" onclick="testFloat('max10')">Max × 10 (Overflow)</button>
+              <button class="btn warn" onclick="testFloat('minDiv')">Min ÷ 1e20 (Underflow)</button>
+              <button class="btn secondary" onclick="testFloat('resetMax')">Load Max</button>
+              <button class="btn secondary" onclick="testFloat('resetMin')">Load Min</button>
+            </div>
+            <div class="highlight-box" id="floatStatus">
+              Loaded <code class="inline">sys.float_info.max</code>. Click <strong>Max × 10</strong> or <strong>Min ÷ 1e20</strong> to observe overflow/underflow!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: 2.1B TRUNCATION & ROUNDING CONCEPTS -->
+      <section class="slide" data-title="2.1B Truncation & Rounding Concepts">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill">Section 2.1 · Types of Program Errors (B)</span>
+            <h2 class="slide-title">Numerical Errors: Formulas &amp; Python Functions</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2 anim d1">
+            <div class="formula-bar">Truncation error = | True value − Actual value stored |</div>
+            <div class="formula-bar" style="border-color:var(--accent); color:var(--accent);">Rounding error = | True value − Rounded value |</div>
+          </div>
+
+          <div class="grid-2 anim d2" style="flex:1; align-items:stretch;">
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <h3>🐍 Four Ways to Shorten Numbers in Python</h3>
+                <ul style="margin-top:8px; margin-bottom:14px;">
+                  <li><strong>Truncation</strong> (<code class="inline">math.trunc()</code>): cuts extra digits off toward zero.</li>
+                  <li><strong>Round off</strong> (<code class="inline">round(x, n)</code>): rounds to nearest value at <code class="inline">n</code> d.p.</li>
+                  <li><strong>Round up</strong> (<code class="inline">math.ceil()</code>): raises toward <code class="inline">+∞</code>.</li>
+                  <li><strong>Round down</strong> (<code class="inline">math.floor()</code>): lowers toward <code class="inline">−∞</code>.</li>
+                </ul>
+              </div>
+              <pre><span class="kw">import</span> math
+num = <span class="num">1234.56789</span>
+<span class="fn">print</span>(math.<span class="fn">trunc</span>(num))  <span class="cmt"># Output: 1234</span>
+<span class="fn">print</span>(<span class="fn">round</span>(num, <span class="num">2</span>))    <span class="cmt"># Output: 1234.57</span></pre>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; justify-content:center;">
+              <h3>📊 Textbook Example: <code class="inline">e = 2.718281828459045</code> (2 d.p.)</h3>
+              <table class="nice-table" style="margin-top:12px;">
+                <thead>
+                  <tr><th>Method</th><th>Stored Value</th><th>Error</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Round off</strong></td><td><strong>2.72</strong></td><td style="font-family:var(--font-mono);">0.001718171540955</td></tr>
+                  <tr><td><strong>Round up</strong></td><td><strong>2.72</strong></td><td style="font-family:var(--font-mono);">0.001718171540955</td></tr>
+                  <tr><td><strong>Round down</strong></td><td><strong>2.71</strong></td><td style="font-family:var(--font-mono);">0.008281828459045</td></tr>
+                  <tr><td><strong>Truncation</strong></td><td><strong>2.71</strong></td><td style="font-family:var(--font-mono);">0.008281828459045</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: 2.1B INTERACTIVE DIGIT SLICER -->
+      <section class="slide" data-title="2.1B Interactive Digit Slicer Lab">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill">Section 2.1 · Interactive Visualizer</span>
+            <h2 class="slide-title">Animated Digit Slicer &amp; Number Line</h2>
+          </div>
+          <div class="tab-row">
+            <button class="tab-btn active" id="numPi" onclick="setNumPreset('pi')">π (3 d.p.)</button>
+            <button class="tab-btn" id="numE" onclick="setNumPreset('e')">e (2 d.p.)</button>
+            <button class="tab-btn" id="numNeg" onclick="setNumPreset('neg')">-6.20638 (3 d.p.)</button>
+          </div>
+        </div>
+        <div class="slide-body" style="justify-content:space-between;">
+          <div class="digit-stage anim d1">
+            <div style="font-size:17px; color:#94a3b8;">True Value: <span id="trueValText" style="color:#fbbf24; font-weight:800;">3.141592653589...</span></div>
+            <div class="digit-display">
+              <span class="digits-kept" id="keptDigits">3.141</span>
+              <div class="knife-line" id="knifeLine"></div>
+              <span class="digits-cut" id="cutDigits">592653589...</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:20px; border-top:1px solid #334155; padding-top:14px;">
+              <span>Actual Stored: <strong id="storedResult" style="color:#4ade80;">3.141</strong></span>
+              <span>Absolute Error: <strong id="errorResult" style="color:#f87171;">0.000592653589...</strong></span>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;" class="anim d2">
+            <button class="btn danger" onclick="applyNumMethod('trunc')">✂️ Truncate</button>
+            <button class="btn" onclick="applyNumMethod('roundoff')">🎯 Round Off</button>
+            <button class="btn teal" onclick="applyNumMethod('roundup')">⬆ Round Up</button>
+            <button class="btn warn" onclick="applyNumMethod('rounddown')">⬇ Round Down</button>
+          </div>
+
+          <div class="anim d3">
+            <div class="numline-wrap">
+              <div class="numline-axis">
+                <div class="nl-tick" style="left:15%;"></div><span class="nl-label" style="left:15%;" id="nlLow">3.141</span>
+                <div class="nl-tick" style="left:85%;"></div><span class="nl-label" style="left:85%;" id="nlHigh">3.142</span>
+                <div class="nl-dot true-val" id="nlTrue" style="left:58%;" title="True Value"></div>
+                <div class="nl-dot stored-val" id="nlStored" style="left:15%;" title="Stored Value"></div>
+              </div>
+            </div>
+            <div style="font-size:17px; color:var(--text-muted); display:flex; gap:22px; margin-top:10px; flex-wrap:wrap;">
+              <span>🟡 <strong>True Value</strong></span>
+              <span>🔵 <strong>Stored Value</strong></span>
+              <span id="methodNote" style="color:var(--text); font-weight:600;">Method: Truncation drops digits after 3 d.p.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: IN-CLASS DISCUSSION #1 -->
+      <section class="slide" data-title="In-Class Discussion #1: Negative Trap">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill warn">💬 In-Class Discussion #1 · Think-Pair-Share (2 Mins)</span>
+            <h2 class="slide-title">The Negative Number Trap &amp; Real-World Rounding</h2>
+          </div>
+          <button class="btn warn" onclick="startTimer('disc1Timer', 120)">⏱ Start 2:00 Timer (<span id="disc1Timer">02:00</span>)</button>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2 anim d1" style="flex:1;">
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; border-top:5px solid var(--warn);">
+              <div>
+                <h3>❓ Prompt A: Activity 2.1 Q3 Exam Trap</h3>
+                <p style="margin-bottom:14px;">For positive numbers like <code class="inline">2.718</code>, <strong>Truncation</strong> and <strong>Round Down</strong> both give <code class="inline">2.71</code>.</p>
+                <div class="highlight-box warn">
+                  <strong>Discuss with your partner:</strong><br/>
+                  Given <code class="inline">-6.20638</code> (keep 3 d.p.), find the value &amp; error for:<br/>
+                  <strong>1)</strong> Round up &nbsp; <strong>2)</strong> Round down &nbsp; <strong>3)</strong> Truncation<br/>
+                  <em>Why are Truncation and Round Down DIFFERENT?</em>
+                </div>
+              </div>
+              <div style="margin-top:14px;">
+                <button class="btn" onclick="toggleReveal('disc1A')">Reveal Walkthrough 💡</button>
+                <div class="reveal-box" id="disc1A">
+                  <strong>Round up (→ +∞):</strong> <code class="inline">-6.206</code> (error = <code class="inline">0.00038</code>)<br/>
+                  <strong>Round down (→ −∞):</strong> <code class="inline">-6.207</code> (error = <code class="inline">0.00062</code>)<br/>
+                  <strong>Truncation (→ 0):</strong> <code class="inline">-6.206</code> (error = <code class="inline">0.00038</code>)<br/>
+                  👉 Since <code class="inline">-6.207 &lt; -6.20638 &lt; -6.206</code>, chopping digits toward zero moves <em>up</em> on the number line!
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; border-top:5px solid var(--purple);">
+              <div>
+                <h3>🏦 Prompt B: Banking Truncation</h3>
+                <p style="margin-bottom:14px;">A bank computes daily interest for <strong>1,000,000 accounts</strong>. Each account earns <code class="inline">$0.008</code> extra fraction of a cent, and the code <strong>truncates</strong> to 2 d.p.</p>
+                <div class="highlight-box purple">
+                  <strong>Discuss:</strong><br/>
+                  1. How much total truncation error occurs per day?<br/>
+                  2. Why is <em>rounding off</em> fairer than truncation?
+                </div>
+              </div>
+              <div style="margin-top:14px;">
+                <button class="btn purple" onclick="toggleReveal('disc1B')">Reveal Walkthrough 💡</button>
+                <div class="reveal-box" id="disc1B">
+                  <strong>1)</strong> <code class="inline">1,000,000 × $0.008 = $8,000</code> lost per day (<code class="inline">~$2.92M/year</code>)!<br/>
+                  <strong>2)</strong> Rounding off balances positive and negative errors across millions of accounts so errors largely cancel out instead of always biasing downward.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: 2.1C SYNTAX, LOGICAL, RUN-TIME COMPARISON -->
+      <section class="slide" data-title="2.1C Syntax, Logical & Run-Time Errors">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill">Section 2.1 · Types of Program Errors (C)</span>
+            <h2 class="slide-title">Syntax vs Logical vs Run-Time Errors</h2>
+          </div>
+        </div>
+        <div class="slide-body" style="justify-content:center;">
+          <div class="grid-3 anim d1">
+            <div class="card" style="border-top:5px solid var(--danger);">
+              <h3>1. Syntax Errors</h3>
+              <ul>
+                <li><strong>Definition:</strong> Breaks grammar rules of the language; code cannot be compiled or executed.</li>
+                <li><strong>Examples:</strong> Missing colons (<code class="inline">:</code>), misspelt keywords, wrong letter case (<code class="inline">Print</code>), missing indentation or brackets.</li>
+                <li><strong>How to detect:</strong> Detected immediately by the <strong>IDE</strong> before running.</li>
+              </ul>
+            </div>
+            <div class="card" style="border-top:5px solid var(--warn);">
+              <h3>2. Logical Errors</h3>
+              <ul>
+                <li><strong>Definition:</strong> Program runs normally without crashing, but produces <strong>wrong results</strong> due to flawed logic.</li>
+                <li><strong>Examples:</strong> Wrong statement sequence, wrong condition (<code class="inline">&gt;</code> vs <code class="inline">&gt;=</code>), infinite loops.</li>
+                <li><strong>How to detect:</strong> Test logical flow with <strong>test data</strong> and dry runs.</li>
+              </ul>
+            </div>
+            <div class="card" style="border-top:5px solid var(--purple);">
+              <h3>3. Run-Time Errors</h3>
+              <ul>
+                <li><strong>Definition:</strong> Program starts running, then hits an illegal operation and <strong>stops unexpectedly</strong>.</li>
+                <li><strong>Examples:</strong> Dividing by <code class="inline">0</code>, square root of a negative number, array index out of range.</li>
+                <li><strong>How to detect:</strong> IDE displays an <strong>error message after stopping</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: 2.1C INTERACTIVE ERROR PIPELINE -->
+      <section class="slide" data-title="2.1C Interactive Error Pipeline">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill">Section 2.1 · Interactive Demo</span>
+            <h2 class="slide-title">Watch Where Each Error Fails: Execution Pipeline</h2>
+          </div>
+          <div class="tab-row">
+            <button class="tab-btn active" id="errTabSyntax" onclick="selectErrDemo('syntax')">1. Syntax</button>
+            <button class="tab-btn" id="errTabLogic" onclick="selectErrDemo('logic')">2. Logical</button>
+            <button class="tab-btn" id="errTabRuntime" onclick="selectErrDemo('runtime')">3. Run-Time</button>
+          </div>
+        </div>
+        <div class="slide-body" style="justify-content:center;">
+          <div class="card anim d1" style="padding:28px; display:flex; flex-direction:column; gap:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <h3>⚡ Python Code Under Test</h3>
+              <button class="btn teal" onclick="runErrPipeline()">▶ Simulate Execution</button>
+            </div>
+            <pre id="errCodePreview" style="font-size:20px; padding:22px 26px;"></pre>
+            <div class="pipeline">
+              <div class="pipe-node" id="pipeParse">1. Syntax Check (IDE)</div>
+              <div class="pipe-arrow">→</div>
+              <div class="pipe-node" id="pipeExec">2. Program Execution</div>
+              <div class="pipe-arrow">→</div>
+              <div class="pipe-node" id="pipeOut">3. Output Verification</div>
+            </div>
+            <div class="highlight-box" id="errPipelineMsg" style="font-size:18.5px;">
+              Click <strong>Simulate Execution</strong> to watch where this error happens!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: 2.2 SYSTEMATIC TESTING & FLAGS -->
+      <section class="slide" data-title="2.2 Systematic Testing & Flags">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill teal">Section 2.2 · Software Debugging Tools</span>
+            <h2 class="slide-title">Systematic Testing &amp; Manual Debugging: Flags</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="highlight-box teal anim d1">
+            <strong>Testing Workflow:</strong> Write Program → Test systematically with <strong>Test Data</strong> → Compare <strong>Actual Output vs Expected Output</strong> → If mismatch, <strong>Debug</strong> (identify &amp; eliminate errors).
+          </div>
+
+          <div class="grid-12 anim d2" style="flex:1; align-items:stretch;">
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <h3>🚩 What is a Flag?</h3>
+                <p style="margin-top:8px;">A temporary <strong>boolean variable</strong> or <code class="inline">print()</code> statement placed inside the program to:</p>
+                <ul style="margin-top:10px;">
+                  <li>Verify whether a branch or loop actually executed.</li>
+                  <li>Inspect intermediate variable values during a run.</li>
+                  <li>Turn diagnostic output ON/OFF cleanly with one switch (<code class="inline">DEBUG = True / False</code>).</li>
+                </ul>
+              </div>
+              <button class="btn teal" style="align-self:flex-start; margin-top:16px;" onclick="toggleFlagDemo()">Toggle DEBUG Flag ▶</button>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+              <pre style="font-size:16.5px;"><span class="kw">DEBUG</span> = <span class="num" id="flagStateCode">True</span>
+total = <span class="num">0</span>
+<span class="kw">for</span> x <span class="kw">in</span> [<span class="num">98</span>, <span class="num">79</span>, <span class="num">56</span>]:
+    total += x
+    <span class="kw">if</span> DEBUG:
+        <span class="fn">print</span>(<span class="str">f"[FLAG] x={x}, total={total}"</span>)</pre>
+              <div>
+                <div style="font-size:14px; font-weight:800; color:var(--text-muted); margin-bottom:6px;">CONSOLE OUTPUT</div>
+                <div class="console-out" id="flagConsole" style="background:var(--code-bg); padding:14px 18px; border-radius:12px; font-size:16px;">[FLAG] x=98, total=98
+[FLAG] x=79, total=177
+[FLAG] x=56, total=233</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: 2.2 STUBS -->
+      <section class="slide" data-title="2.2 Manual Debugging: Stubs">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill teal">Section 2.2 · Software Debugging Tools</span>
+            <h2 class="slide-title">Manual Debugging: Using Stubs</h2>
+          </div>
+        </div>
+        <div class="slide-body" style="justify-content:center;">
+          <div class="grid-12 anim d1" style="align-items:stretch;">
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <h3>🧱 What is a Stub?</h3>
+                <p style="margin-top:8px;">A <strong>stub</strong> is a dummy placeholder function/subprogram that returns a fixed or simple mock value.</p>
+                <ul style="margin-top:12px;">
+                  <li>Used when the caller (<code class="inline">main()</code>) is ready, but a helper module (<code class="inline">calc_tax()</code>) is <strong>not yet completed</strong>.</li>
+                  <li>Allows teams to test program flow <strong>independently</strong> without waiting for every function to be finished.</li>
+                </ul>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; margin-top:20px; flex-wrap:wrap;">
+                <div class="flow-box active-node" style="flex:1;">main() ✅ Ready</div>
+                <div style="font-size:22px; font-weight:900;">→</div>
+                <div class="flow-box stub-node" style="flex:1.2;" id="stubBox">calc_tax() 🧱 Stub (returns 100)</div>
+              </div>
+              <button class="btn purple" style="align-self:flex-start; margin-top:16px;" onclick="animateStubCall()">Simulate Stub Call ▶</button>
+            </div>
+
+            <pre class="anim d2" style="font-size:18px; display:flex; align-items:center;"><span><span class="kw">def</span> <span class="fn">calc_tax</span>(income):
+    <span class="cmt"># STUB: real tax rules not coded yet!</span>
+    <span class="kw">return</span> <span class="num">100</span>
+
+<span class="kw">def</span> <span class="fn">main</span>():
+    gross = <span class="num">5000</span>
+    net = gross - <span class="fn">calc_tax</span>(gross)
+    <span class="fn">print</span>(<span class="str">"Net pay:"</span>, net)  <span class="cmt"># Prints 4900</span>
+
+<span class="fn">main</span>()</span></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: 2.2A & 2.2B PROGRAM TRACE & BREAKPOINTS CONCEPTS -->
+      <section class="slide" data-title="2.2A/B Program Trace & Breakpoints">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill teal">Section 2.2 (A &amp; B) · IDE Debugging Features</span>
+            <h2 class="slide-title">Program Trace &amp; Breakpoints</h2>
+          </div>
+        </div>
+        <div class="slide-body" style="justify-content:center;">
+          <div class="grid-2 anim d1">
+            <div class="card" style="border-top:5px solid var(--primary);">
+              <h3>🔍 A. Tracing Variable Values (Program Trace)</h3>
+              <ul style="margin-top:10px;">
+                <li>Just like manual <strong>dry runs &amp; trace tables</strong>, IDE debug mode executes code <strong>line by line</strong> (<code class="inline">Step into F7</code>).</li>
+                <li>We monitor the <strong>Variables Panel</strong> at every step to spot exactly when a variable becomes wrong.</li>
+              </ul>
+            </div>
+            <div class="card" style="border-top:5px solid var(--danger);">
+              <h3>🛑 B. Breakpoints</h3>
+              <ul style="margin-top:10px;">
+                <li>A <strong>breakpoint</strong> suspends program execution at a chosen line number.</li>
+                <li>While paused, we inspect variable values to tell if the bug happened <strong>before</strong> or <strong>after</strong> that line.</li>
+                <li><strong>Best positions:</strong> before a conditional statement, inside a loop body, or after a calculation.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="highlight-box teal anim d2" style="text-align:center; font-size:19px;">
+            <strong>Next Slide:</strong> Try a live Thonny-style IDE Debugger right inside this presentation!
+            <button class="btn sm teal" style="margin-left:14px;" onclick="goSlide(14)">Open Live IDE Debugger 🐞</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14: 2.2A & 2.2B LIVE IDE DEBUGGER -->
+      <section class="slide" data-title="2.2 Live IDE Debugger Simulator">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill teal">Section 2.2 · Live Interactive Lab</span>
+            <h2 class="slide-title">IDE Debugger: Breakpoints &amp; Variable Trace</h2>
+          </div>
+          <div class="tab-row">
+            <button class="tab-btn active" id="dbgModeClean" onclick="setDbgProgram('clean')">Checkpoint 2.1 Q3</button>
+            <button class="tab-btn" id="dbgModeBuggy" onclick="setDbgProgram('buggy')">Find the Bug! (Buggy)</button>
+          </div>
+        </div>
+        <div class="slide-body">
+          <p style="font-size:16.5px; color:var(--text-muted);" class="anim d1">
+            <strong>Click any line number</strong> to toggle a red <strong>Breakpoint ●</strong>, then press <strong>Run / Continue ▶</strong> or <strong>Step Into (F7) ⤵</strong>.
+          </p>
+
+          <div class="ide-shell anim d2">
+            <div class="ide-toolbar">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-family:var(--font-mono); font-size:15px; color:#cbd5e1; font-weight:700;">📄 marks_debug.py</span>
+                <span id="dbgStatusBadge" style="font-size:13.5px; padding:4px 12px; border-radius:999px; background:#334155; color:#f8fafc; font-weight:800;">Ready</span>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn sm teal" onclick="dbgRunToBP()">▶ Run / Continue</button>
+                <button class="btn sm warn" onclick="dbgStep()">⤵ Step Into (F7)</button>
+                <button class="btn sm secondary" onclick="dbgReset()">↺ Reset</button>
+              </div>
+            </div>
+            <div class="ide-main">
+              <div class="ide-code" id="ideCodePane"></div>
+              <div class="ide-side">
+                <div class="ide-panel">
+                  <div class="ide-panel-title">Variables Watch</div>
+                  <table class="var-table">
+                    <thead><tr><th>Name</th><th>Value</th></tr></thead>
+                    <tbody id="ideVarBody">
+                      <tr><td colspan="2" style="color:#64748b;">Press Run or Step to inspect...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="ide-panel" style="flex:0.85;">
+                  <div class="ide-panel-title">Shell / Console Output</div>
+                  <div class="console-out" id="ideConsole"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15: WORKED EXAMPLE 1 -->
+      <section class="slide" data-title="Worked Example 1: Numerical Error">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill purple">Worked Example 1 · HKDSE Practice</span>
+            <h2 class="slide-title">Truncation vs Rounding Error Calculation</h2>
+          </div>
+        </div>
+        <div class="slide-body" style="justify-content:center;">
+          <div class="card anim d1" style="padding:28px; display:flex; flex-direction:column; gap:18px;">
+            <p style="font-size:21px; color:var(--text);">
+              A program stores <code class="inline">x = 1.03002846</code> and <code class="inline">y = 6.20638</code> in variables supporting <strong>3 decimal places</strong>.
+            </p>
+            <div class="grid-2">
+              <div class="highlight-box">
+                <strong>(a)</strong> Find the stored value and truncation error of <code class="inline">x</code>.<br/><br/>
+                <strong>(b)</strong> Find the stored value and rounding error when <code class="inline">y</code> is <strong>rounded up</strong> to 3 d.p.
+              </div>
+              <div class="highlight-box teal">
+                <strong>Exam Tip:</strong><br/>
+                Always apply <code class="inline">|True value − Stored value|</code> and keep every trailing digit when subtracting!
+              </div>
+            </div>
+            <div>
+              <button class="btn" onclick="toggleReveal('ex1Sol')">Show Step-by-Step Solution 💡</button>
+              <div class="reveal-box" id="ex1Sol" style="font-size:18.5px;">
+                <strong>(a)</strong> Truncating <code class="inline">1.03002846</code> to 3 d.p. → <code class="inline">1.030</code> (or <code class="inline">1.03</code>).<br/>
+                Truncation error = <code class="inline">|1.03002846 − 1.030| = 0.00002846</code>.<br/><br/>
+                <strong>(b)</strong> Rounding up <code class="inline">6.20638</code> to 3 d.p. raises the 3rd d.p. → <code class="inline">6.207</code>.<br/>
+                Rounding error = <code class="inline">|6.20638 − 6.207| = 0.00062</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 16: WORKED EXAMPLE 2 -->
+      <section class="slide" data-title="Worked Example 2: Error Classification">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill purple">Worked Example 2 · HKDSE Practice</span>
+            <h2 class="slide-title">Classifying Errors in Python Code</h2>
+          </div>
+        </div>
+        <div class="slide-body" style="justify-content:center;">
+          <div class="grid-12 anim d1" style="align-items:stretch;">
+            <pre style="font-size:19px; display:flex; align-items:center;"><span><span class="num">1</span>  scores = [<span class="num">80</span>, <span class="num">90</span>, <span class="num">70</span>]
+<span class="num">2</span>  total = <span class="num">0</span>
+<span class="num">3</span>  <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">4</span>):
+<span class="num">4</span>      total = total + scores[i]
+<span class="num">5</span>  <span class="fn">print</span>(<span class="str">"Average:"</span>, total / <span class="num">3</span>)</span></pre>
+
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <h3>Questions</h3>
+                <p style="margin-top:8px;"><strong>(a)</strong> Which line fails when executed, and what type of error is it?</p>
+                <p style="margin-top:12px;"><strong>(b)</strong> If line 3 is changed to <code class="inline">range(2)</code> instead of <code class="inline">range(3)</code>, what type of error occurs?</p>
+              </div>
+              <div style="margin-top:16px;">
+                <button class="btn" onclick="toggleReveal('ex2Sol')">Show Step-by-Step Solution 💡</button>
+                <div class="reveal-box" id="ex2Sol">
+                  <strong>(a)</strong> Line 4 causes a <strong>Run-Time Error</strong> (<code class="inline">IndexError: list index out of range</code>) when <code class="inline">i = 3</code>.<br/><br/>
+                  <strong>(b)</strong> With <code class="inline">range(2)</code>, Python runs without crashing, summing only <code class="inline">80 + 90 = 170</code> and printing <code class="inline">56.67</code> instead of <code class="inline">80.0</code> → <strong>Logical Error</strong>!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 17: WORKED EXAMPLE 3 -->
+      <section class="slide" data-title="Worked Example 3: Breakpoint Placement">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill purple">Worked Example 3 · Textbook Checkpoint 2.1</span>
+            <h2 class="slide-title">Choosing Breakpoint &amp; Flag Positions</h2>
+          </div>
+        </div>
+        <div class="slide-body" style="justify-content:center;">
+          <div class="grid-12 anim d1" style="align-items:stretch;">
+            <pre style="font-size:17.5px;"><span><span class="num">1</span>  marks = [<span class="num">98</span>, <span class="num">79</span>, <span class="num">56</span>, <span class="num">68</span>, <span class="num">77</span>, <span class="num">93</span>]
+<span class="num">2</span>  total_mark = <span class="num">0</span>
+<span class="num">3</span>  <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">0</span>, <span class="fn">len</span>(marks)):
+<span class="num">4</span>      total_mark = total_mark + marks[i]
+<span class="num">5</span>  <span class="fn">print</span>(<span class="str">____</span>)          <span class="cmt"># Flag 1</span>
+<span class="num">6</span>  avg_mark = total_mark / <span class="fn">len</span>(marks)
+<span class="num">7</span>  <span class="fn">print</span>(<span class="str">____</span>)          <span class="cmt"># Flag 2</span>
+<span class="num">8</span>  <span class="kw">if</span> avg_mark >= <span class="num">50</span>:
+<span class="num">9</span>      <span class="fn">print</span>(<span class="str">"Pass"</span>)
+<span class="num">10</span> <span class="kw">else</span>:
+<span class="num">11</span>     <span class="fn">print</span>(<span class="str">"Fail"</span>)</span></pre>
+
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <h3>Questions</h3>
+                <p style="margin-top:8px;"><strong>(a)</strong> What variables should be printed at Lines 5 and 7 to trace this code?</p>
+                <p style="margin-top:12px;"><strong>(b)</strong> Give 3 key positions where breakpoints should be placed in general.</p>
+              </div>
+              <div style="margin-top:16px;">
+                <button class="btn" onclick="toggleReveal('ex3Sol')">Show Step-by-Step Solution 💡</button>
+                <div class="reveal-box" id="ex3Sol">
+                  <strong>(a)</strong> Line 5: <code class="inline">print(total_mark)</code> · Line 7: <code class="inline">print(avg_mark)</code>.<br/><br/>
+                  <strong>(b)</strong> 1) <strong>Within a loop body</strong> (Line 4), 2) <strong>After an operation</strong> (Line 6/7), and 3) <strong>Before a conditional statement</strong> (Line 8).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 18: IN-CLASS DISCUSSION #2 -->
+      <section class="slide" data-title="In-Class Discussion #2: Bug Hunt">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill danger">💬 In-Class Discussion #2 · Team Bug Hunt (3 Mins)</span>
+            <h2 class="slide-title">Find All 3 Hidden Bugs in the Scholarship Script!</h2>
+          </div>
+          <button class="btn danger" onclick="startTimer('disc2Timer', 180)">⏱ Start 3:00 Timer (<span id="disc2Timer">03:00</span>)</button>
+        </div>
+        <div class="slide-body">
+          <div class="grid-12" style="flex:1; align-items:stretch;">
+            <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;" class="anim d1">
+              <pre style="font-size:18px; line-height:1.7;"><span class="cmt"># Goal: Avg 3 subjects; if avg >= 85, award $1000</span>
+<span class="num">1</span>  s1, s2, s3 = <span class="num">90</span>, <span class="num">85</span>, <span class="num">80</span>
+<span class="num">2</span>  avg = s1 + s2 + s3 / <span class="num">3</span>
+<span class="num">3</span>  <span class="kw">if</span> avg &gt;= <span class="num">85</span>
+<span class="num">4</span>      <span class="fn">print</span>(<span class="str">"Award: $1000"</span>)
+<span class="num">5</span>  extra = <span class="num">0</span>
+<span class="num">6</span>  bonus = <span class="num">500</span> / extra
+<span class="num">7</span>  <span class="fn">print</span>(<span class="str">"Done"</span>)</pre>
+              <div class="highlight-box warn">
+                <strong>Group Task:</strong> Identify the <strong>line number</strong>, <strong>error type</strong> (Syntax / Logical / Run-Time), and <strong>fix</strong> for all 3 bugs!
+              </div>
+            </div>
+
+            <div class="card anim d2" style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
+              <h3>🕵️ Teacher Reveal Controls</h3>
+              <button class="btn danger" onclick="toggleReveal('bug1')">Reveal Bug #1 (Line 3) 🔎</button>
+              <div class="reveal-box" id="bug1" style="margin-top:0;">
+                <strong>Line 3 — Syntax Error:</strong> Missing colon <code class="inline">:</code> after <code class="inline">if avg &gt;= 85</code>. IDE catches this before running.
+              </div>
+
+              <button class="btn warn" onclick="toggleReveal('bug2')">Reveal Bug #2 (Line 2) 🔎</button>
+              <div class="reveal-box" id="bug2" style="margin-top:0;">
+                <strong>Line 2 — Logical Error:</strong> <code class="inline">s1 + s2 + s3 / 3</code> gives <code class="inline">201.67</code>! Fix with brackets: <code class="inline">(s1 + s2 + s3) / 3</code> → <code class="inline">85.0</code>.
+              </div>
+
+              <button class="btn purple" onclick="toggleReveal('bug3')">Reveal Bug #3 (Line 6) 🔎</button>
+              <div class="reveal-box" id="bug3" style="margin-top:0;">
+                <strong>Line 6 — Run-Time Error:</strong> <code class="inline">500 / extra</code> divides by <code class="inline">0</code> (<code class="inline">ZeroDivisionError</code>) and crashes mid-run. Guard with <code class="inline">if extra &gt; 0:</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 19: INTERACTIVE Q&A QUIZ -->
+      <section class="slide" data-title="Interactive Class Q&A Quiz">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill purple">🎯 Interactive Class Q&amp;A</span>
+            <h2 class="slide-title">Check Your Understanding (5 HKDSE Questions)</h2>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span id="quizScoreBadge" style="font-family:var(--font-mono); font-weight:800; font-size:17px; color:var(--primary);">Score: 0 / 5</span>
+            <button class="btn sm secondary" onclick="resetQuiz()">Reset Quiz</button>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="tab-row anim d1" id="quizTabs"></div>
+          <div class="card anim d2" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; padding:26px;" id="quizCard">
+            <div>
+              <h3 id="quizQuestion" style="font-size:22px; margin-bottom:18px; line-height:1.4;"></h3>
+              <div id="quizOptions" style="display:flex; flex-direction:column; gap:12px;"></div>
+            </div>
+            <div class="reveal-box" id="quizFeedback" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 20: SUMMARY & OPEN Q&A -->
+      <section class="slide" data-title="Summary & Open Q&A">
+        <div class="slide-header">
+          <div>
+            <span class="section-pill">Wrap-Up · Chapter 2 Cheat Sheet</span>
+            <h2 class="slide-title">Summary &amp; Open Floor Q&amp;A</h2>
+          </div>
+        </div>
+        <div class="slide-body" style="justify-content:space-between;">
+          <div class="grid-2 anim d1">
+            <div class="card" style="border-left:5px solid var(--primary);">
+              <h3>📌 2.1 Program Errors Cheat Sheet</h3>
+              <ul>
+                <li><strong>Overflow / Underflow:</strong> Exceeds max or falls below min storable range (or array index out of bounds).</li>
+                <li><strong>Truncation vs Rounding:</strong> <code class="inline">|True − Stored|</code>. <code class="inline">trunc</code> cuts toward 0; <code class="inline">round down</code> moves toward −∞.</li>
+                <li><strong>Syntax:</strong> Grammar error (IDE catches before run).</li>
+                <li><strong>Logical:</strong> Wrong output, no crash (test with test data).</li>
+                <li><strong>Run-Time:</strong> Crashes mid-run (divide by 0, index error).</li>
+              </ul>
+            </div>
+            <div class="card" style="border-left:5px solid var(--accent);">
+              <h3>🛠️ 2.2 Debugging Tools Cheat Sheet</h3>
+              <ul>
+                <li><strong>Test Data:</strong> Compare actual vs expected outputs systematically.</li>
+                <li><strong>Flags:</strong> Temporary print/boolean checks inside code.</li>
+                <li><strong>Stubs:</strong> Dummy subprograms returning fixed values to test caller modules early.</li>
+                <li><strong>Program Trace:</strong> Step-by-step IDE execution watching variables.</li>
+                <li><strong>Breakpoints:</strong> Pause execution at key lines (before conditionals, inside loops, after ops).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card anim d2" style="background:linear-gradient(135deg, var(--primary-soft), var(--accent-soft)); border:2px solid var(--primary); text-align:center; padding:26px;">
+            <h3 style="justify-content:center; font-size:26px; margin-bottom:8px;">🙋 Open Floor Q&amp;A</h3>
+            <p style="font-size:19px; color:var(--text);">
+              Any questions on <strong>Activity 2.1</strong>, <strong>Checkpoint 2.1</strong>, or debugging in Thonny / VS Code?
+            </p>
+            <div style="margin-top:16px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+              <button class="btn" onclick="goSlide(7)">Revisit Digit Slicer ✂️</button>
+              <button class="btn teal" onclick="goSlide(14)">Revisit IDE Debugger 🐞</button>
+              <button class="btn purple" onclick="goSlide(19)">Redo Class Quiz 🎯</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Slide Overview Modal -->
+  <div class="overview-modal" id="overviewModal" onclick="if(event.target===this) toggleOverview()">
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+<script>
+  // ======================== SLIDE NAVIGATION ========================
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let currentSlide = 0;
+
+  function goSlide(idx) {
+    if (idx < 0 || idx >= slides.length) return;
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === idx) s.classList.add('active');
+      else if (i < idx) s.classList.add('prev');
+    });
+    currentSlide = idx;
+    document.getElementById('slideCounter').textContent = `${idx + 1} / ${slides.length}`;
+    document.getElementById('progressFill').style.width = `${((idx + 1) / slides.length) * 100}%`;
+    document.getElementById('btnPrev').disabled = idx === 0;
+    document.getElementById('btnNext').disabled = idx === slides.length - 1;
+  }
+
+  document.getElementById('btnPrev').onclick = () => goSlide(currentSlide - 1);
+  document.getElementById('btnNext').onclick = () => goSlide(currentSlide + 1);
+
+  // Theme Toggle
+  const btnTheme = document.getElementById('btnTheme');
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    btnTheme.textContent = isDark ? '🌙 Dark' : '☀️ Light';
+  }
+  btnTheme.onclick = toggleTheme;
+
+  // Fullscreen
+  document.getElementById('btnFullscreen').onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  };
+
+  // Overview Modal
+  const ovModal = document.getElementById('overviewModal');
+  function toggleOverview() {
+    if (!ovModal.classList.contains('open')) {
+      const grid = document.getElementById('overviewGrid');
+      grid.innerHTML = slides.map((s, i) => `
+        <div class="ov-item ${i === currentSlide ? 'current' : ''}" onclick="goSlide(${i}); toggleOverview();">
+          <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:5px;">SLIDE ${i + 1}</div>
+          <div style="font-weight:700; font-size:15.5px; line-height:1.35;">${s.dataset.title || 'Slide ' + (i+1)}</div>
+        </div>
+      `).join('');
+    }
+    ovModal.classList.toggle('open');
+  }
+  document.getElementById('btnOverview').onclick = toggleOverview;
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      if (ovModal.classList.contains('open')) return;
+      e.preventDefault();
+      goSlide(currentSlide + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      if (ovModal.classList.contains('open')) return;
+      e.preventDefault();
+      goSlide(currentSlide - 1);
+    } else if (e.key.toLowerCase() === 'g') {
+      toggleOverview();
+    } else if (e.key.toLowerCase() === 't') {
+      toggleTheme();
+    } else if (e.key.toLowerCase() === 'f') {
+      document.getElementById('btnFullscreen').click();
+    } else if (e.key === 'Escape' && ovModal.classList.contains('open')) {
+      toggleOverview();
+    }
+  });
+
+  // Reveal Helper
+  function toggleReveal(id) {
+    document.getElementById(id).classList.toggle('shown');
+  }
+
+  // Classroom Timer Helper
+  const activeTimers = {};
+  function startTimer(elId, seconds) {
+    if (activeTimers[elId]) clearInterval(activeTimers[elId]);
+    let rem = seconds;
+    const el = document.getElementById(elId);
+    const fmt = (s) => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    el.textContent = fmt(rem);
+    activeTimers[elId] = setInterval(() => {
+      rem--;
+      if (rem <= 0) {
+        clearInterval(activeTimers[elId]);
+        el.textContent = "TIME'S UP!";
+      } else {
+        el.textContent = fmt(rem);
+      }
+    }, 1000);
+  }
+
+  // ======================== SLIDE 4 & 5: OVERFLOW & UNDERFLOW ========================
+  let int8Val = 254;
+  function renderInt8(overflowed = false) {
+    const row = document.getElementById('bitRow');
+    const bin = int8Val.toString(2).padStart(8, '0');
+    row.innerHTML = bin.split('').map((b, i) => `
+      <div class="bit-cell ${overflowed ? 'carry' : ''}">
+        ${b}<span>2^${7-i}</span>
+      </div>
+    `).join('');
+    document.getElementById('int8ValDisplay').textContent = `Decimal: ${int8Val}`;
+  }
+  function stepInt8(delta) {
+    const prev = int8Val;
+    let raw = int8Val + delta;
+    const status = document.getElementById('int8Status');
+    if (raw > 255) {
+      int8Val = 0;
+      renderInt8(true);
+      status.className = 'highlight-box danger shake';
+      status.innerHTML = `<strong>OVERFLOW!</strong> ${prev} + 1 = 256, which requires 9 bits (<code class="inline">1 0000 0000</code>). In 8-bit unsigned, it wraps around to <strong>0</strong>!`;
+    } else if (raw < 0) {
+      int8Val = 255;
+      renderInt8(true);
+      status.className = 'highlight-box danger shake';
+      status.innerHTML = `<strong>UNDERFLOW / WRAP!</strong> 0 − 1 drops below unsigned minimum and wraps to <strong>255</strong>!`;
+    } else {
+      int8Val = raw;
+      renderInt8(false);
+      status.className = 'highlight-box warn';
+      status.textContent = `Status: ${int8Val} fits cleanly within 8-bit range (0 to 255).`;
+    }
+  }
+  function resetInt8() {
+    int8Val = 254;
+    renderInt8(false);
+    const status = document.getElementById('int8Status');
+    status.className = 'highlight-box warn';
+    status.textContent = 'Status: Fits cleanly within 8-bit storable range (0 to 255).';
+  }
+  function testFloat(action) {
+    const disp = document.getElementById('floatDisplay');
+    const marker = document.getElementById('floatMarker');
+    const st = document.getElementById('floatStatus');
+    if (action === 'resetMax') {
+      disp.textContent = '1.7976931348623157e+308';
+      marker.style.left = '84%';
+      st.className = 'highlight-box';
+      st.innerHTML = 'Loaded <code class="inline">sys.float_info.max</code>. Click <strong>Max × 10</strong> to trigger overflow!';
+    } else if (action === 'resetMin') {
+      disp.textContent = '2.2250738585072014e-308';
+      marker.style.left = '16%';
+      st.className = 'highlight-box';
+      st.innerHTML = 'Loaded <code class="inline">sys.float_info.min</code>. Click <strong>Min ÷ 1e20</strong> to trigger underflow!';
+    } else if (action === 'max10') {
+      disp.textContent = 'inf  (Overflow!)';
+      marker.style.left = '97%';
+      st.className = 'highlight-box danger pop-in';
+      st.innerHTML = '<strong>Overflow!</strong> Exceeds <code class="inline">1.79769e+308</code>. Python returns <code class="inline">inf</code> (or raises <code class="inline">OverflowError</code> in <code class="inline">math.exp()</code>).';
+    } else if (action === 'minDiv') {
+      disp.textContent = '0.0  (Underflow!)';
+      marker.style.left = '3%';
+      st.className = 'highlight-box warn pop-in';
+      st.innerHTML = '<strong>Underflow!</strong> Smaller than storable float magnitude; precision is lost and value collapses to <code class="inline">0.0</code>.';
+    }
+  }
+  renderInt8(false);
+
+  // ======================== SLIDE 5: BINARY DECIMALS LAB ========================
+  // 4 integer bits (8,4,2,1) + 4 fraction bits (0.5, 0.25, 0.125, 0.0625)
+  let decBits = [0, 1, 0, 1, 1, 1, 0, 0]; // 5.75
+  const decWeights = [8, 4, 2, 1, 0.5, 0.25, 0.125, 0.0625];
+  const decLabels = ['2³', '2²', '2¹', '2⁰', '2⁻¹', '2⁻²', '2⁻³', '2⁻⁴'];
+
+  function renderDecBits(trap01 = false) {
+    const row = document.getElementById('decBitRow');
+    let html = '';
+    decBits.forEach((b, i) => {
+      if (i === 4) {
+        html += `<div style="font-size:34px; font-weight:900; padding:0 2px; color:var(--danger);">.</div>`;
+      }
+      const isFrac = i >= 4;
+      html += `<div class="bit-cell" onclick="toggleDecBit(${i})" style="cursor:pointer; width:48px; height:60px; font-size:23px; ${isFrac ? 'border-color:var(--accent); color:#2dd4bf;' : ''}" title="Click to toggle (${decWeights[i]})">${b}<span>${decLabels[i]}</span></div>`;
+    });
+    row.innerHTML = html;
+
+    const terms = [];
+    let sum = 0;
+    decBits.forEach((b, i) => {
+      if (b === 1) {
+        sum += decWeights[i];
+        terms.push(decWeights[i]);
+      }
+    });
+    const binStr = decBits.slice(0, 4).join('') + '.' + decBits.slice(4).join('');
+    const sumEl = document.getElementById('decBitSum');
+    const noteEl = document.getElementById('decBitNote');
+    if (trap01) {
+      sumEl.textContent = `0.0001100110011...₂ ≈ ${sum}₁₀ (4 frac bits)`;
+      noteEl.className = 'highlight-box danger pop-in';
+      noteEl.innerHTML = `<strong>Why 0.1 has rounding error:</strong> <code class="inline">0.1₁₀ = 0.0001100110011...₂</code> repeats forever! Truncating at 52 bits is why Python prints <code class="inline">0.1 + 0.2 = 0.30000000000000004</code>.`;
+    } else {
+      sumEl.textContent = `${binStr}₂ = ${terms.length ? terms.join(' + ') + ' = ' : ''}${sum}₁₀`;
+      noteEl.className = 'highlight-box warn';
+      noteEl.innerHTML = sum === 5.75
+        ? `<strong>Exact:</strong> <code class="inline">5.75 = 4 + 1 + 0.5 + 0.25</code> fits cleanly in binary! Click <strong>Trap: 0.1₁₀</strong> to see what goes wrong with <code class="inline">0.1</code>.`
+        : `Click any bit above to see how integer (<code class="inline">2ⁿ</code>) and fractional (<code class="inline">2⁻ⁿ</code>) place values combine!`;
+    }
+  }
+
+  function toggleDecBit(idx) {
+    decBits[idx] = decBits[idx] ? 0 : 1;
+    renderDecBits(false);
+  }
+
+  function setDecPreset(p) {
+    if (p === '5.75') {
+      decBits = [0, 1, 0, 1, 1, 1, 0, 0];
+      renderDecBits(false);
+    } else if (p === '0.1') {
+      decBits = [0, 0, 0, 0, 0, 0, 0, 1]; // closest 4-bit = 0.0625, explains infinite repeat
+      renderDecBits(true);
+    } else {
+      decBits = [0, 0, 0, 0, 0, 0, 0, 0];
+      renderDecBits(false);
+    }
+  }
+  renderDecBits(false);
+
+  // ======================== SLIDE 7: NUMERICAL ERRORS ========================
+  const numPresets = {
+    pi: {
+      trueStr: '3.141592653589793...',
+      low: '3.141', high: '3.142', truePct: 58,
+      results: {
+        trunc: { kept: '3.141', cut: '592653589...', stored: '3.141', err: '0.000592653589...', pct: 15, note: 'Truncation drops digits after 3 d.p. (Error = |π − 3.141|)' },
+        roundoff: { kept: '3.142', cut: '592653589...', stored: '3.142', err: '0.000407346410...', pct: 85, note: '4th d.p. is 5 ≥ 5, so round off gives 3.142 (smaller error!)' },
+        roundup: { kept: '3.142', cut: '592653589...', stored: '3.142', err: '0.000407346410...', pct: 85, note: 'Round up raises to 3.142' },
+        rounddown: { kept: '3.141', cut: '592653589...', stored: '3.141', err: '0.000592653589...', pct: 15, note: 'Round down lowers to 3.141 (same as truncation for positive)' }
+      }
+    },
+    e: {
+      trueStr: '2.718281828459045',
+      low: '2.71', high: '2.72', truePct: 73,
+      results: {
+        trunc: { kept: '2.71', cut: '8281828459045', stored: '2.71', err: '0.008281828459045', pct: 15, note: 'Truncation cuts off after 2 d.p. → 2.71' },
+        roundoff: { kept: '2.72', cut: '8281828459045', stored: '2.72', err: '0.001718171540955', pct: 85, note: '3rd d.p. is 8 ≥ 5 → Round off gives 2.72' },
+        roundup: { kept: '2.72', cut: '8281828459045', stored: '2.72', err: '0.001718171540955', pct: 85, note: 'Round up raises to 2.72' },
+        rounddown: { kept: '2.71', cut: '8281828459045', stored: '2.71', err: '0.008281828459045', pct: 15, note: 'Round down lowers to 2.71' }
+      }
+    },
+    neg: {
+      trueStr: '-6.20638',
+      low: '-6.207', high: '-6.206', truePct: 58,
+      results: {
+        trunc: { kept: '-6.206', cut: '38', stored: '-6.206', err: '0.00038', pct: 85, note: 'Truncation cuts toward ZERO → -6.206 (NOT -6.207!)' },
+        roundoff: { kept: '-6.206', cut: '38', stored: '-6.206', err: '0.00038', pct: 85, note: '4th d.p. is 3 < 5 → Round off gives -6.206' },
+        roundup: { kept: '-6.206', cut: '38', stored: '-6.206', err: '0.00038', pct: 85, note: 'Round up moves toward +∞ → -6.206' },
+        rounddown: { kept: '-6.207', cut: '38', stored: '-6.207', err: '0.00062', pct: 15, note: 'Round down moves toward −∞ → -6.207 (smaller value!)' }
+      }
+    }
+  };
+  let curPreset = 'pi';
+  let curMethod = 'trunc';
+
+  function setNumPreset(p) {
+    curPreset = p;
+    document.getElementById('numPi').classList.toggle('active', p === 'pi');
+    document.getElementById('numE').classList.toggle('active', p === 'e');
+    document.getElementById('numNeg').classList.toggle('active', p === 'neg');
+    applyNumMethod(curMethod);
+  }
+
+  function applyNumMethod(m) {
+    curMethod = m;
+    const preset = numPresets[curPreset];
+    const r = preset.results[m];
+    document.getElementById('trueValText').textContent = preset.trueStr;
+    document.getElementById('keptDigits').textContent = r.kept;
+    const cutEl = document.getElementById('cutDigits');
+    cutEl.textContent = r.cut;
+    cutEl.classList.remove('sliced');
+    void cutEl.offsetWidth;
+    cutEl.classList.add('sliced');
+
+    document.getElementById('storedResult').textContent = r.stored;
+    document.getElementById('errorResult').textContent = r.err;
+    document.getElementById('nlLow').textContent = preset.low;
+    document.getElementById('nlHigh').textContent = preset.high;
+    document.getElementById('nlTrue').style.left = preset.truePct + '%';
+    document.getElementById('nlStored').style.left = r.pct + '%';
+    document.getElementById('methodNote').textContent = r.note;
+  }
+  applyNumMethod('trunc');
+
+  // ======================== SLIDE 10: ERROR PIPELINE ========================
+  const errDemos = {
+    syntax: {
+      code: `<span class="kw">score</span> = <span class="num">85</span>\n<span class="kw">if</span> score >= <span class="num">50</span><span class="err-hl"> </span>   <span class="cmt"># Missing colon!</span>\n    <span class="fn">pritn</span>(<span class="str">"Pass"</span>) <span class="cmt"># Also misspelt!</span>`,
+      stages: ['fail', '', ''],
+      msg: '<strong>Syntax Error!</strong> Stopped at Stage 1 (IDE Syntax Check). Code cannot run because of the missing <code class="inline">:</code> and misspelt <code class="inline">pritn</code>.'
+    },
+    logic: {
+      code: `a, b = <span class="num">80</span>, <span class="num">90</span>\navg = <span class="err-hl">a + b / 2</span>  <span class="cmt"># Missing brackets!</span>\n<span class="fn">print</span>(<span class="str">"Avg:"</span>, avg) <span class="cmt"># Prints 125.0 instead of 85.0!</span>`,
+      stages: ['ok', 'ok', 'warn'],
+      msg: '<strong>Logical Error!</strong> Passes Syntax Check and runs with NO crash, but prints <code class="inline">125.0</code> instead of <code class="inline">85.0</code>. Caught only by test data!'
+    },
+    runtime: {
+      code: `marks = [<span class="num">98</span>, <span class="num">79</span>, <span class="num">56</span>]\n<span class="fn">print</span>(<span class="str">"Reading..."</span>)\n<span class="fn">print</span>(<span class="err-hl">marks[3]</span>)  <span class="cmt"># Index 3 does not exist!</span>`,
+      stages: ['ok', 'fail', ''],
+      msg: '<strong>Run-Time Error!</strong> Passes Syntax Check and prints "Reading...", then CRASHES at Stage 2 with <code class="inline">IndexError: list index out of range</code>.'
+    }
+  };
+  let curErrDemo = 'syntax';
+  function selectErrDemo(type) {
+    curErrDemo = type;
+    document.getElementById('errTabSyntax').classList.toggle('active', type === 'syntax');
+    document.getElementById('errTabLogic').classList.toggle('active', type === 'logic');
+    document.getElementById('errTabRuntime').classList.toggle('active', type === 'runtime');
+    document.getElementById('errCodePreview').innerHTML = errDemos[type].code;
+    ['pipeParse', 'pipeExec', 'pipeOut'].forEach(id => document.getElementById(id).className = 'pipe-node');
+    document.getElementById('errPipelineMsg').className = 'highlight-box';
+    document.getElementById('errPipelineMsg').innerHTML = 'Click <strong>Simulate Execution</strong> to watch where this error happens!';
+  }
+  function runErrPipeline() {
+    const d = errDemos[curErrDemo];
+    const ids = ['pipeParse', 'pipeExec', 'pipeOut'];
+    ids.forEach(id => document.getElementById(id).className = 'pipe-node');
+    d.stages.forEach((st, i) => {
+      setTimeout(() => {
+        if (st) document.getElementById(ids[i]).classList.add(st);
+        if (i === 2 || d.stages[i] === 'fail') {
+          const box = document.getElementById('errPipelineMsg');
+          box.className = 'highlight-box ' + (curErrDemo === 'logic' ? 'warn' : 'danger');
+          box.innerHTML = d.msg;
+        }
+      }, i * 260);
+    });
+  }
+  selectErrDemo('syntax');
+
+  // ======================== SLIDE 11 & 12: FLAGS & STUBS ========================
+  let flagOn = true;
+  function toggleFlagDemo() {
+    flagOn = !flagOn;
+    document.getElementById('flagStateCode').textContent = flagOn ? 'True' : 'False';
+    document.getElementById('flagConsole').textContent = flagOn
+      ? '[FLAG] x=98, total=98\n[FLAG] x=79, total=177\n[FLAG] x=56, total=233'
+      : '(No flag output — production mode)';
+  }
+  function animateStubCall() {
+    const box = document.getElementById('stubBox');
+    box.classList.add('pop-in');
+    box.textContent = 'calc_tax(5000) → 100 (Net = 4900 ✅)';
+    setTimeout(() => box.classList.remove('pop-in'), 400);
+  }
+
+  // ======================== SLIDE 14: MINI-IDE DEBUGGER ========================
+  const dbgPrograms = {
+    clean: {
+      lines: [
+        'marks = [98, 79, 56, 68, 77, 93]',
+        'total_mark = 0',
+        'for i in range(0, len(marks)):',
+        '    total_mark = total_mark + marks[i]',
+        'avg_mark = total_mark / len(marks)',
+        'print("Avg:", round(avg_mark, 2))',
+        'if avg_mark >= 50:',
+        '    print("Pass")',
+        'else:',
+        '    print("Fail")'
+      ],
+      defaultBPs: [4, 7],
+      buildTrace() {
+        const marks = [98, 79, 56, 68, 77, 93];
+        const steps = [];
+        let total = 0, out = [];
+        steps.push({ line: 1, vars: { marks: '[98,79,56,68,77,93]' }, out: [...out] });
+        steps.push({ line: 2, vars: { marks: '[98,79,56,68,77,93]', total_mark: 0 }, out: [...out] });
+        for (let i = 0; i < marks.length; i++) {
+          steps.push({ line: 3, vars: { marks: '[98,79,56,68,77,93]', total_mark: total, i }, out: [...out] });
+          total += marks[i];
+          steps.push({ line: 4, vars: { marks: '[98,79,56,68,77,93]', total_mark: total, i }, out: [...out] });
+        }
+        const avg = total / marks.length;
+        steps.push({ line: 5, vars: { total_mark: total, i: 5, avg_mark: avg.toFixed(2) }, out: [...out] });
+        out.push('Avg: ' + avg.toFixed(2));
+        steps.push({ line: 6, vars: { total_mark: total, avg_mark: avg.toFixed(2) }, out: [...out] });
+        steps.push({ line: 7, vars: { total_mark: total, avg_mark: avg.toFixed(2) }, out: [...out] });
+        out.push('Pass');
+        steps.push({ line: 8, vars: { total_mark: total, avg_mark: avg.toFixed(2) }, out: [...out] });
+        return steps;
+      }
+    },
+    buggy: {
+      lines: [
+        'marks = [98, 79, 56, 68, 77, 93]',
+        'total_mark = 0',
+        'for i in range(1, len(marks)): # BUG: starts at 1!',
+        '    total_mark = total_mark + marks[i]',
+        'avg_mark = total_mark / 5      # BUG: hardcoded 5!',
+        'print("Avg:", round(avg_mark, 2))',
+        'if avg_mark >= 80:',
+        '    print("Distinction")',
+        'else:',
+        '    print("No Distinction")'
+      ],
+      defaultBPs: [3, 5, 7],
+      buildTrace() {
+        const marks = [98, 79, 56, 68, 77, 93];
+        const steps = [];
+        let total = 0, out = [];
+        steps.push({ line: 1, vars: { marks: '[98,79,56,68,77,93]' }, out: [...out] });
+        steps.push({ line: 2, vars: { marks: '[98,79,56,68,77,93]', total_mark: 0 }, out: [...out] });
+        for (let i = 1; i < marks.length; i++) {
+          steps.push({ line: 3, vars: { marks: '[98,79,56,68,77,93]', total_mark: total, i }, out: [...out] });
+          total += marks[i];
+          steps.push({ line: 4, vars: { marks: '[98,79,56,68,77,93]', total_mark: total, i }, out: [...out] });
+        }
+        const avg = total / 5;
+        steps.push({ line: 5, vars: { total_mark: total, i: 5, avg_mark: avg.toFixed(2) }, out: [...out] });
+        out.push('Avg: ' + avg.toFixed(2) + ' (marks[0]=98 skipped!)');
+        steps.push({ line: 6, vars: { total_mark: total, avg_mark: avg.toFixed(2) }, out: [...out] });
+        steps.push({ line: 7, vars: { total_mark: total, avg_mark: avg.toFixed(2) }, out: [...out] });
+        out.push('No Distinction (Logical Bug!)');
+        steps.push({ line: 10, vars: { total_mark: total, avg_mark: avg.toFixed(2) }, out: [...out] });
+        return steps;
+      }
+    }
+  };
+
+  let dbgMode = 'clean';
+  let dbgBPs = new Set([4, 7]);
+  let dbgTrace = [];
+  let dbgCursor = -1;
+  let prevVars = {};
+
+  function setDbgProgram(mode) {
+    dbgMode = mode;
+    document.getElementById('dbgModeClean').classList.toggle('active', mode === 'clean');
+    document.getElementById('dbgModeBuggy').classList.toggle('active', mode === 'buggy');
+    dbgBPs = new Set(dbgPrograms[mode].defaultBPs);
+    dbgReset();
+  }
+
+  function dbgReset() {
+    dbgTrace = dbgPrograms[dbgMode].buildTrace();
+    dbgCursor = -1;
+    prevVars = {};
+    document.getElementById('dbgStatusBadge').textContent = 'Ready';
+    document.getElementById('dbgStatusBadge').style.background = '#334155';
+    document.getElementById('ideVarBody').innerHTML = '<tr><td colspan="2" style="color:#64748b;">Press Run or Step to inspect...</td></tr>';
+    document.getElementById('ideConsole').textContent = '';
+    renderIDECode();
+  }
+
+  function toggleBP(lineNum) {
+    if (dbgBPs.has(lineNum)) dbgBPs.delete(lineNum);
+    else dbgBPs.add(lineNum);
+    renderIDECode();
+  }
+
+  function renderIDECode(pausedOnBP = false) {
+    const pane = document.getElementById('ideCodePane');
+    const lines = dbgPrograms[dbgMode].lines;
+    const curLine = dbgCursor >= 0 && dbgCursor < dbgTrace.length ? dbgTrace[dbgCursor].line : -1;
+    pane.innerHTML = lines.map((txt, idx) => {
+      const ln = idx + 1;
+      const hasBP = dbgBPs.has(ln);
+      const isCur = ln === curLine;
+      const cls = ['ide-line', hasBP ? 'has-bp' : '', isCur ? (pausedOnBP ? 'paused-bp' : 'current') : ''].join(' ');
+      return `<div class="${cls}" onclick="toggleBP(${ln})"><span class="bp-gutter"><span class="bp-dot"></span></span><span class="ln-num">${ln}</span><span>${txt.replace(/</g,'&lt;')}</span></div>`;
+    }).join('');
+  }
+
+  function renderDebugState(pausedOnBP = false) {
+    const st = dbgTrace[dbgCursor];
+    renderIDECode(pausedOnBP);
+    const tbody = document.getElementById('ideVarBody');
+    tbody.innerHTML = Object.entries(st.vars).map(([k, v]) => {
+      const changed = prevVars[k] !== v;
+      return `<tr><td style="color:#38bdf8;">${k}</td><td class="${changed ? 'var-changed' : ''}">${v}</td></tr>`;
+    }).join('');
+    prevVars = { ...st.vars };
+    document.getElementById('ideConsole').textContent = st.out.join('\n');
+  }
+
+  function dbgStep() {
+    if (dbgCursor + 1 >= dbgTrace.length) {
+      document.getElementById('dbgStatusBadge').textContent = 'Finished';
+      document.getElementById('dbgStatusBadge').style.background = '#16a34a';
+      return;
+    }
+    dbgCursor++;
+    const onBP = dbgBPs.has(dbgTrace[dbgCursor].line);
+    document.getElementById('dbgStatusBadge').textContent = onBP ? `Paused @ Breakpoint L${dbgTrace[dbgCursor].line}` : `Stepping L${dbgTrace[dbgCursor].line}`;
+    document.getElementById('dbgStatusBadge').style.background = onBP ? '#dc2626' : '#d97706';
+    renderDebugState(onBP);
+  }
+
+  function dbgRunToBP() {
+    if (dbgCursor + 1 >= dbgTrace.length) dbgReset();
+    let hitBP = false;
+    while (dbgCursor + 1 < dbgTrace.length) {
+      dbgCursor++;
+      if (dbgBPs.has(dbgTrace[dbgCursor].line)) {
+        hitBP = true;
+        break;
+      }
+    }
+    if (hitBP) {
+      document.getElementById('dbgStatusBadge').textContent = `Paused @ Breakpoint L${dbgTrace[dbgCursor].line}`;
+      document.getElementById('dbgStatusBadge').style.background = '#dc2626';
+      renderDebugState(true);
+    } else {
+      document.getElementById('dbgStatusBadge').textContent = 'Finished';
+      document.getElementById('dbgStatusBadge').style.background = '#16a34a';
+      renderDebugState(false);
+    }
+  }
+  dbgReset();
+
+  // ======================== SLIDE 19: INTERACTIVE Q&A QUIZ ========================
+  const quizData = [
+    {
+      q: 'Q1. What is the result and truncation error when -6.20638 is stored using truncation to 3 decimal places?',
+      opts: ['-6.207 ; error = 0.00062', '-6.206 ; error = 0.00038', '-6.207 ; error = 0.00038', '-6.210 ; error = 0.00362'],
+      ans: 1,
+      exp: 'Truncation drops digits after 3 d.p. toward zero, giving -6.206. Error = |-6.20638 − (-6.206)| = 0.00038.'
+    },
+    {
+      q: 'Q2. Which error type stops a program from running before execution even begins?',
+      opts: ['Logical error', 'Run-time error', 'Syntax error', 'Underflow error'],
+      ans: 2,
+      exp: 'Syntax errors break the programming language rules (e.g., missing colons or indentation) and are detected by the IDE before execution.'
+    },
+    {
+      q: 'Q3. A Python script calculates avg = 60 + 80 / 2 and outputs 100.0 without crashing. This is a:',
+      opts: ['Syntax error', 'Run-time error', 'Logical error', 'Overflow error'],
+      ans: 2,
+      exp: 'The program executes without error messages, but produces the wrong answer due to operator precedence logic. That is a Logical Error.'
+    },
+    {
+      q: 'Q4. Which manual debugging technique uses a dummy subprogram returning a fixed value so the main program can be tested early?',
+      opts: ['Breakpoint', 'Stub', 'Flag', 'Program trace'],
+      ans: 1,
+      exp: 'A Stub is a placeholder routine returning a fixed/dummy value. A Flag is a check/print variable, while Breakpoints and Program Trace are IDE debugging tools.'
+    },
+    {
+      q: 'Q5. Where is it generally MOST useful to place a breakpoint in an IDE debugger?',
+      opts: [
+        'Only on blank lines and comments',
+        'Before a conditional statement, inside a loop body, or after a calculation',
+        'Only on import math at line 1',
+        'After the program has already terminated'
+      ],
+      ans: 1,
+      exp: 'Placing breakpoints before conditionals, inside loops, or after key operations lets you inspect variable states and isolate whether the bug happens before or after that line.'
+    }
+  ];
+  let curQuiz = 0;
+  let quizAnswers = Array(quizData.length).fill(null);
+
+  function renderQuiz() {
+    const tabs = document.getElementById('quizTabs');
+    tabs.innerHTML = quizData.map((_, i) => {
+      const answered = quizAnswers[i] !== null;
+      const isRight = answered && quizAnswers[i] === quizData[i].ans;
+      let label = `Q${i + 1}`;
+      if (answered) label += isRight ? ' ✅' : ' ❌';
+      return `<button class="tab-btn ${i === curQuiz ? 'active' : ''}" onclick="curQuiz=${i}; renderQuiz();">${label}</button>`;
+    }).join('');
+
+    const item = quizData[curQuiz];
+    document.getElementById('quizQuestion').textContent = item.q;
+    const optsDiv = document.getElementById('quizOptions');
+    const picked = quizAnswers[curQuiz];
+    const letters = ['A', 'B', 'C', 'D'];
+    optsDiv.innerHTML = item.opts.map((opt, idx) => {
+      let cls = 'quiz-opt';
+      if (picked !== null) {
+        if (idx === item.ans) cls += ' correct';
+        else if (idx === picked) cls += ' wrong';
+      }
+      return `<button class="${cls}" onclick="pickQuizOpt(${idx})"><span class="opt-badge">${letters[idx]}</span><span>${opt}</span></button>`;
+    }).join('');
+
+    const fb = document.getElementById('quizFeedback');
+    if (picked !== null) {
+      fb.classList.add('shown');
+      fb.style.borderColor = picked === item.ans ? 'var(--success)' : 'var(--danger)';
+      fb.style.background = picked === item.ans ? 'var(--success-soft)' : 'var(--danger-soft)';
+      fb.innerHTML = `<strong>${picked === item.ans ? '✅ Correct!' : '❌ Not quite!'}</strong> ${item.exp}`;
+    } else {
+      fb.classList.remove('shown');
+    }
+
+    const score = quizAnswers.filter((a, i) => a === quizData[i].ans).length;
+    document.getElementById('quizScoreBadge').textContent = `Score: ${score} / ${quizData.length}`;
+  }
+
+  function pickQuizOpt(idx) {
+    quizAnswers[curQuiz] = idx;
+    renderQuiz();
+  }
+
+  function resetQuiz() {
+    quizAnswers = Array(quizData.length).fill(null);
+    curQuiz = 0;
+    renderQuiz();
+  }
+
+  renderQuiz();
+  goSlide(0);
+</script>
+</body>
+</html>
