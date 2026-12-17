@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKDSE ICT (Form 5) — Scope of Global &amp; Local Variables</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="light" data-code-theme="dark" data-print-preview="false">
+  <!-- Top Sticky Header -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">HKDSE ICT • Form 5</span>
+        <div class="brand-text">
+          <strong>Elective C Ch.4: Global &amp; Local Variable Scope</strong>
+          <span>Interactive Study Notes &amp; Python Lab</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="globalThemeBtn" class="btn btn-secondary" type="button" title="Switch overall page colour mode between Light and Dark">
+          <span class="icon" aria-hidden="true">☀</span>
+          <span id="globalThemeLabel">Theme: Light</span>
+        </button>
+
+        <button id="printPreviewBtn" class="btn btn-secondary" type="button" title="Preview the light-color toner-saving print layout">
+          <span class="icon" aria-hidden="true">📄</span>
+          <span id="printPreviewLabel">Printer-Friendly View</span>
+        </button>
+
+        <button id="printBtn" class="btn btn-outline" type="button" title="Print notes or Save as PDF using your browser">
+          <span class="icon" aria-hidden="true">🖨</span>
+          <span>Print</span>
+        </button>
+
+        <a id="downloadPdfBtn" class="btn btn-primary" href="HKDSE_ICT_Variable_Scope_Notes.pdf" download="HKDSE_ICT_Variable_Scope_Notes.pdf" title="Download printer-friendly light-color PDF notes">
+          <span class="icon" aria-hidden="true">⬇</span>
+          <span>Download PDF</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print-Only Document Header (conserves toner with clean light typography) -->
+  <div class="print-header only-print">
+    <div class="print-meta">HKDSE Information and Communication Technology (Form 5) • Elective C Ch.4</div>
+    <h1>Sub-programs: Scope of Global &amp; Local Variables</h1>
+    <p>Interactive Study Notes — Printer-Friendly Edition (Light Toner-Saving Layout)</p>
+  </div>
+
+  <!-- Main Workspace Layout -->
+  <div class="page-shell">
+    <!-- Sidebar Navigation (Screen Only) -->
+    <aside class="sidebar no-print" aria-label="Lesson sections">
+      <div class="sidebar-card">
+        <div class="sidebar-title">Study Guide</div>
+        <nav class="nav-list">
+          <a href="#objectives" class="nav-link active">1. Learning Objectives</a>
+          <a href="#scope-basics" class="nav-link">2. What Is Variable Scope?</a>
+          <a href="#shadowing" class="nav-link">3. Shadowing &amp; Memory</a>
+          <a href="#lifetime" class="nav-link">4. Lifetime &amp; Scope Errors</a>
+          <a href="#global-keyword" class="nav-link">5. The <code>global</code> Keyword</a>
+          <a href="#parameters-return" class="nav-link">6. Parameters &amp; <code>return</code></a>
+          <a href="#trace-exam" class="nav-link">7. Trace Table &amp; Exam Tips</a>
+          <a href="#self-check" class="nav-link">8. Self-Check Quiz</a>
+        </nav>
+
+        <div class="sidebar-tip">
+          <strong>Tip for Students</strong>
+          <p>Every Python box on this page is editable! Change values, remove <code>global</code>, or add <code>print()</code> lines, then click <strong>Run</strong>.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Notes Main Content -->
+    <main class="content">
+      <!-- Hero Banner -->
+      <section class="hero card">
+        <div class="hero-eyebrow">Form 5 HKDSE ICT • Elective C (Algorithm &amp; Programming)</div>
+        <h1>Scope of Global &amp; Local Variables</h1>
+        <p class="hero-lead">
+          Understand how Python manages variables inside and outside sub-programs (<code>def</code>), why variables with the same name do not overwrite each other by default, and how to write clean, bug-free functions for HKDSE exams.
+        </p>
+        <div class="hero-pills">
+          <span class="pill">Live Python Execution</span>
+          <span class="pill">Scope &amp; Frame Inspector</span>
+          <span class="pill">HKDSE Trace Table Practice</span>
+          <span class="pill">Toner-Saving Print &amp; PDF</span>
+        </div>
+      </section>
+
+      <!-- Section 1: Learning Objectives -->
+      <section id="objectives" class="card section-block">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Learning Objectives</h2>
+        </div>
+        <p>By the end of these notes, you should be able to:</p>
+        <ul class="checklist">
+          <li>Distinguish between a <strong>global variable</strong> (main program) and a <strong>local variable</strong> (inside a sub-program).</li>
+          <li>Explain <strong>variable shadowing</strong> and why local scope takes precedence inside a sub-program.</li>
+          <li>Predict when accessing a local variable outside a sub-program causes a <strong><code>NameError</code></strong> because it is destroyed after execution.</li>
+          <li>Use the <strong><code>global</code></strong> keyword properly when a sub-program must modify a global variable, and recognize <strong><code>UnboundLocalError</code></strong>.</li>
+          <li>Refactor sub-programs using <strong>parameters</strong> and <strong><code>return</code></strong> values as a safer, more flexible alternative.</li>
+        </ul>
+
+        <div class="analogy-box">
+          <div class="analogy-col">
+            <div class="analogy-badge global-badge">Global Scope = School Notice Board</div>
+            <p>Defined in the <strong>main program</strong> (outside all functions). Visible throughout the entire program and stays alive until the program ends.</p>
+          </div>
+          <div class="analogy-col">
+            <div class="analogy-badge local-badge">Local Scope = Temporary Exam Desk</div>
+            <p>Created <strong>inside a sub-program</strong> (<code>def</code>) when it is called. Only accessible inside that sub-program and <strong>cleared away</strong> as soon as it finishes.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: What Is Variable Scope? -->
+      <section id="scope-basics" class="card section-block">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>What Is Variable Scope?</h2>
+        </div>
+        <p>
+          <strong>Variable scope</strong> refers to the region of a program where a variable is recognized and can be accessed. In Python, variables created inside a sub-program belong to the <strong>local scope</strong>, while variables created in the main body belong to the <strong>global scope</strong>.
+        </p>
+
+        <div class="callout callout-info">
+          <strong>Key Rule:</strong> Assigning a value to a variable name inside a sub-program automatically creates a <strong>new local variable</strong>—even if a global variable with the exact same name already exists!
+        </div>
+
+        <p>
+          Try running the <strong>Café E-Wallet</strong> example below. Watch how <code>wallet_balance</code> behaves inside <code>buy_coffee()</code> versus in the main program:
+        </p>
+
+        <!-- Interactive Lab 1 -->
+        <div class="py-lab" data-lab-id="lab1">
+          <div class="py-lab-header">
+            <div class="py-lab-title">
+              <span class="dot"></span>
+              <span>Example 1 — Café E-Wallet (Global vs Local Scope)</span>
+            </div>
+            <div class="py-lab-controls no-print">
+              <button class="lab-btn lab-theme-btn" type="button" title="Toggle Light/Dark mode for this code area">☀ Light</button>
+              <button class="lab-btn lab-copy-btn" type="button" title="Copy Python code">Copy</button>
+              <button class="lab-btn lab-reset-btn" type="button" title="Reset code to original example">↺ Reset</button>
+              <button class="lab-btn lab-run-btn" type="button">▶ Run</button>
+            </div>
+          </div>
+          <div class="py-editor-wrap">
+            <div class="py-gutter" aria-hidden="true"></div>
+            <div class="py-code-stage">
+              <pre class="py-highlight" aria-hidden="true"><code></code></pre>
+              <textarea class="py-textarea" spellcheck="false" aria-label="Python code editor for Example 1">wallet_balance = 200  # Global variable
+
+def buy_coffee():
+    discount = 15       # Local variable
+    wallet_balance = 80 # Local variable (shadows global!)
+    print("Checkpoint 1 (Inside function):", wallet_balance)
+
+buy_coffee()
+print("Checkpoint 2 (Main program):", wallet_balance)</textarea>
+            </div>
+          </div>
+          <div class="py-console">
+            <div class="py-console-bar">
+              <span>Console Output</span>
+              <span class="py-status">Ready — click Run to execute</span>
+            </div>
+            <pre class="py-output">Checkpoint 1 (Inside function): 80
+Checkpoint 2 (Main program): 200</pre>
+            <div class="py-scope-inspector"></div>
+          </div>
+        </div>
+
+        <div class="explain-grid">
+          <div class="explain-item">
+            <h4>At Checkpoint 1 (Line 6)</h4>
+            <p>Python looks up <code>wallet_balance</code> in the local frame of <code>buy_coffee()</code> first. Since a local variable <code>wallet_balance = 80</code> exists there, it prints <strong>80</strong>.</p>
+          </div>
+          <div class="explain-item">
+            <h4>At Checkpoint 2 (Line 9)</h4>
+            <p>Once <code>buy_coffee()</code> finishes, its local frame is destroyed. Line 9 is in the main program, so it reads the untouched global <code>wallet_balance</code>, printing <strong>200</strong>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Shadowing & Independent Memory Locations -->
+      <section id="shadowing" class="card section-block">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Variable Shadowing &amp; Memory Locations</h2>
+        </div>
+        <p>
+          When a local variable shares the same identifier as a global variable, the local variable <strong>shadows</strong> (temporarily hides) the global variable inside that sub-program because <strong>local scope takes precedence</strong>.
+        </p>
+        <p>
+          Crucially, without the <code>global</code> keyword, the global variable and local variable occupy <strong>two independent memory locations</strong>. Changing one never changes the other.
+        </p>
+
+        <!-- Memory Model Diagram -->
+        <div class="memory-diagram" aria-label="Memory diagram showing independent Global Frame and Local Frame">
+          <div class="mem-box mem-global">
+            <div class="mem-title">Global Frame (Main Program)</div>
+            <div class="mem-row"><code>wallet_balance</code> <span class="mem-arrow">→</span> <span class="mem-val">200</span> <span class="mem-note">(untouched)</span></div>
+          </div>
+          <div class="mem-divider">
+            <span>Separate Memory</span>
+          </div>
+          <div class="mem-box mem-local">
+            <div class="mem-title">Local Frame (Inside <code>buy_coffee()</code>)</div>
+            <div class="mem-row"><code>discount</code> <span class="mem-arrow">→</span> <span class="mem-val">15</span></div>
+            <div class="mem-row"><code>wallet_balance</code> <span class="mem-arrow">→</span> <span class="mem-val">80</span> <span class="mem-note">(shadows global)</span></div>
+          </div>
+        </div>
+
+        <h3>Reading a Global Variable Without Shadowing</h3>
+        <p>
+          What if a sub-program only <strong>reads</strong> a variable and never assigns to it? Then no local variable is created—Python automatically searches outward and reads the <strong>global variable</strong>! Test this in Example 2:
+        </p>
+
+        <!-- Interactive Lab 2 -->
+        <div class="py-lab" data-lab-id="lab2">
+          <div class="py-lab-header">
+            <div class="py-lab-title">
+              <span class="dot"></span>
+              <span>Example 2 — Reading Global Variable (No Local Assignment)</span>
+            </div>
+            <div class="py-lab-controls no-print">
+              <button class="lab-btn lab-theme-btn" type="button">☀ Light</button>
+              <button class="lab-btn lab-copy-btn" type="button">Copy</button>
+              <button class="lab-btn lab-reset-btn" type="button">↺ Reset</button>
+              <button class="lab-btn lab-run-btn" type="button">▶ Run</button>
+            </div>
+          </div>
+          <div class="py-editor-wrap">
+            <div class="py-gutter" aria-hidden="true"></div>
+            <div class="py-code-stage">
+              <pre class="py-highlight" aria-hidden="true"><code></code></pre>
+              <textarea class="py-textarea" spellcheck="false" aria-label="Python code editor for Example 2">daily_fee = 5  # Global variable
+
+def show_late_fine(days_late):
+    # 'daily_fee' is only READ here, not assigned
+    fine = days_late * daily_fee
+    print(f"Days late: {days_late}, Fine: ${fine}")
+
+show_late_fine(4)
+print("Daily fee remains:", daily_fee)</textarea>
+            </div>
+          </div>
+          <div class="py-console">
+            <div class="py-console-bar">
+              <span>Console Output</span>
+              <span class="py-status">Ready</span>
+            </div>
+            <pre class="py-output">Days late: 4, Fine: $20
+Daily fee remains: 5</pre>
+            <div class="py-scope-inspector"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Lifetime & Scope Errors -->
+      <section id="lifetime" class="card section-block">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>Variable Lifetime &amp; Common Scope Errors</h2>
+        </div>
+
+        <h3>A. Accessing a Destroyed Local Variable (<code>NameError</code>)</h3>
+        <p>
+          A local variable only exists while its sub-program is running. Once the sub-program finishes execution, all of its local variables (and parameters) are <strong>destroyed</strong> from memory. Trying to access them from the main program causes a runtime <strong>error / crash</strong> (<code>NameError</code>).
+        </p>
+
+        <!-- Interactive Lab 3 -->
+        <div class="py-lab" data-lab-id="lab3">
+          <div class="py-lab-header">
+            <div class="py-lab-title">
+              <span class="dot"></span>
+              <span>Example 3 — Local Variable Destroyed After Function Ends</span>
+            </div>
+            <div class="py-lab-controls no-print">
+              <button class="lab-btn lab-theme-btn" type="button">☀ Light</button>
+              <button class="lab-btn lab-copy-btn" type="button">Copy</button>
+              <button class="lab-btn lab-reset-btn" type="button">↺ Reset</button>
+              <button class="lab-btn lab-run-btn" type="button">▶ Run</button>
+            </div>
+          </div>
+          <div class="py-editor-wrap">
+            <div class="py-gutter" aria-hidden="true"></div>
+            <div class="py-code-stage">
+              <pre class="py-highlight" aria-hidden="true"><code></code></pre>
+              <textarea class="py-textarea" spellcheck="false" aria-label="Python code editor for Example 3">def apply_promo():
+    coupon_value = 30
+    print("Inside apply_promo:", coupon_value)
+
+apply_promo()
+# Try running this! coupon_value no longer exists here:
+print("Outside function:", coupon_value)</textarea>
+            </div>
+          </div>
+          <div class="py-console">
+            <div class="py-console-bar">
+              <span>Console Output</span>
+              <span class="py-status">Ready</span>
+            </div>
+            <pre class="py-output output-error">Inside apply_promo: 30
+Line 7: NameError: name 'coupon_value' is not defined</pre>
+            <div class="py-scope-inspector"></div>
+          </div>
+        </div>
+
+        <h3>B. The <code>UnboundLocalError</code> Trap</h3>
+        <p>
+          Many Form 5 students try to update a global variable with <code>score = score + 10</code> inside a function <em>without</em> writing <code>global score</code>. Because Python sees <code>score = ...</code> inside the function, it treats <code>score</code> as a <strong>local variable for the whole function</strong>—so reading <code>score</code> on the right-hand side before assigning it crashes with <code>UnboundLocalError</code>!
+        </p>
+
+        <!-- Interactive Lab 4 -->
+        <div class="py-lab" data-lab-id="lab4">
+          <div class="py-lab-header">
+            <div class="py-lab-title">
+              <span class="dot"></span>
+              <span>Example 4 — Updating Without <code>global</code> (Try Fixing Line 3!)</span>
+            </div>
+            <div class="py-lab-controls no-print">
+              <button class="lab-btn lab-theme-btn" type="button">☀ Light</button>
+              <button class="lab-btn lab-copy-btn" type="button">Copy</button>
+              <button class="lab-btn lab-reset-btn" type="button">↺ Reset</button>
+              <button class="lab-btn lab-run-btn" type="button">▶ Run</button>
+            </div>
+          </div>
+          <div class="py-editor-wrap">
+            <div class="py-gutter" aria-hidden="true"></div>
+            <div class="py-code-stage">
+              <pre class="py-highlight" aria-hidden="true"><code></code></pre>
+              <textarea class="py-textarea" spellcheck="false" aria-label="Python code editor for Example 4">quiz_points = 50
+
+def add_bonus():
+    # Hint: add 'global quiz_points' above the next line to fix!
+    quiz_points = quiz_points + 10
+    print("Updated points:", quiz_points)
+
+add_bonus()</textarea>
+            </div>
+          </div>
+          <div class="py-console">
+            <div class="py-console-bar">
+              <span>Console Output</span>
+              <span class="py-status">Ready</span>
+            </div>
+            <pre class="py-output output-error">Line 5: UnboundLocalError: cannot access local variable 'quiz_points' where it is not associated with a value</pre>
+            <div class="py-scope-inspector"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: The global Keyword -->
+      <section id="global-keyword" class="card section-block">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Modifying Global Variables with <code>global</code></h2>
+        </div>
+        <p>
+          If a sub-program intentionally needs to modify a variable in the global scope, place <code>global &lt;variable_name&gt;</code> inside the sub-program <strong>before</strong> using or assigning to that variable. This tells Python: <em>"Do not create a new local variable—bind this name directly to the global variable."</em>
+        </p>
+
+        <!-- Interactive Lab 5 -->
+        <div class="py-lab" data-lab-id="lab5">
+          <div class="py-lab-header">
+            <div class="py-lab-title">
+              <span class="dot"></span>
+              <span>Example 5 — Modifying Global State with <code>global</code></span>
+            </div>
+            <div class="py-lab-controls no-print">
+              <button class="lab-btn lab-theme-btn" type="button">☀ Light</button>
+              <button class="lab-btn lab-copy-btn" type="button">Copy</button>
+              <button class="lab-btn lab-reset-btn" type="button">↺ Reset</button>
+              <button class="lab-btn lab-run-btn" type="button">▶ Run</button>
+            </div>
+          </div>
+          <div class="py-editor-wrap">
+            <div class="py-gutter" aria-hidden="true"></div>
+            <div class="py-code-stage">
+              <pre class="py-highlight" aria-hidden="true"><code></code></pre>
+              <textarea class="py-textarea" spellcheck="false" aria-label="Python code editor for Example 5">player_coins = 40
+
+def collect_chest():
+    global player_coins  # Refers directly to global player_coins
+    chest_bonus = 25     # Still a local variable
+    player_coins = player_coins + chest_bonus
+    print("Inside collect_chest:", player_coins)
+
+collect_chest()
+print("Main program coins:", player_coins)</textarea>
+            </div>
+          </div>
+          <div class="py-console">
+            <div class="py-console-bar">
+              <span>Console Output</span>
+              <span class="py-status">Ready</span>
+            </div>
+            <pre class="py-output">Inside collect_chest: 65
+Main program coins: 65</pre>
+            <div class="py-scope-inspector"></div>
+          </div>
+        </div>
+
+        <div class="callout callout-warn">
+          <strong>Why Limit Using <code>global</code>?</strong> In larger programs, if many sub-programs secretly mutate global variables, it becomes hard to track which function changed a value (causing <em>unexpected side effects</em>) and makes the sub-program less reusable.
+        </div>
+      </section>
+
+      <!-- Section 6: Best Practice — Parameters & return -->
+      <section id="parameters-return" class="card section-block">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2>Best Practice: Parameters &amp; <code>return</code> Values</h2>
+        </div>
+        <p>
+          Instead of relying on <code>global</code>, good software design passes data into a sub-program via <strong>parameters</strong> and sends the computed result back using <strong><code>return</code></strong>. The main program then decides which variable to update.
+        </p>
+
+        <!-- Interactive Lab 6 -->
+        <div class="py-lab" data-lab-id="lab6">
+          <div class="py-lab-header">
+            <div class="py-lab-title">
+              <span class="dot"></span>
+              <span>Example 6 — Reusable Sub-program Using Parameters &amp; <code>return</code></span>
+            </div>
+            <div class="py-lab-controls no-print">
+              <button class="lab-btn lab-theme-btn" type="button">☀ Light</button>
+              <button class="lab-btn lab-copy-btn" type="button">Copy</button>
+              <button class="lab-btn lab-reset-btn" type="button">↺ Reset</button>
+              <button class="lab-btn lab-run-btn" type="button">▶ Run</button>
+            </div>
+          </div>
+          <div class="py-editor-wrap">
+            <div class="py-gutter" aria-hidden="true"></div>
+            <div class="py-code-stage">
+              <pre class="py-highlight" aria-hidden="true"><code></code></pre>
+              <textarea class="py-textarea" spellcheck="false" aria-label="Python code editor for Example 6">def calc_updated_hp(current_hp, heal_amount):
+    new_hp = current_hp + heal_amount
+    return new_hp
+
+# Main program can reuse the same function for different characters!
+hero_hp = 65
+ally_hp = 40
+
+hero_hp = calc_updated_hp(hero_hp, 35)
+ally_hp = calc_updated_hp(ally_hp, 20)
+
+print("Hero HP:", hero_hp)
+print("Ally HP:", ally_hp)</textarea>
+            </div>
+          </div>
+          <div class="py-console">
+            <div class="py-console-bar">
+              <span>Console Output</span>
+              <span class="py-status">Ready</span>
+            </div>
+            <pre class="py-output">Hero HP: 100
+Ally HP: 60</pre>
+            <div class="py-scope-inspector"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="notes-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th><code>global</code> Keyword Approach</th>
+                <th>Parameters &amp; <code>return</code> Approach (Recommended)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Data Flow</strong></td>
+                <td>Hidden modification of shared global state</td>
+                <td>Explicit input via parameters; explicit output via <code>return</code></td>
+              </tr>
+              <tr>
+                <td><strong>Reusability</strong></td>
+                <td>Tied to one specific global variable name</td>
+                <td>Works with any variable (<code>hero_hp</code>, <code>ally_hp</code>, etc.)</td>
+              </tr>
+              <tr>
+                <td><strong>Debugging</strong></td>
+                <td>Harder to trace unexpected side effects</td>
+                <td>Easy to test independently with sample inputs</td>
+              </tr>
+              <tr>
+                <td><strong>Local Scope</strong></td>
+                <td>Bypassed for declared global names</td>
+                <td>Parameters &amp; local variables stay cleanly isolated</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 7: Trace Table & HKDSE Exam Tips -->
+      <section id="trace-exam" class="card section-block">
+        <div class="section-header">
+          <span class="section-num">07</span>
+          <h2>HKDSE Trace Table Practice &amp; Exam Phrasing</h2>
+        </div>
+        <p>
+          In HKDSE Paper 2C, you are often asked to complete a <strong>trace table</strong> and explain variable scope using precise terminology. Study the original <strong>Canteen Seat Quota</strong> program below and predict the values at Checkpoints X, Y, and Z:
+        </p>
+
+        <!-- Interactive Lab 7 -->
+        <div class="py-lab" data-lab-id="lab7">
+          <div class="py-lab-header">
+            <div class="py-lab-title">
+              <span class="dot"></span>
+              <span>Example 7 — Canteen Seat Quota Trace Practice</span>
+            </div>
+            <div class="py-lab-controls no-print">
+              <button class="lab-btn lab-theme-btn" type="button">☀ Light</button>
+              <button class="lab-btn lab-copy-btn" type="button">Copy</button>
+              <button class="lab-btn lab-reset-btn" type="button">↺ Reset</button>
+              <button class="lab-btn lab-run-btn" type="button">▶ Run</button>
+            </div>
+          </div>
+          <div class="py-editor-wrap">
+            <div class="py-gutter" aria-hidden="true"></div>
+            <div class="py-code-stage">
+              <pre class="py-highlight" aria-hidden="true"><code></code></pre>
+              <textarea class="py-textarea" spellcheck="false" aria-label="Python code editor for Example 7">seats_left = 120
+
+def reserve_table():
+    group_size = 8
+    seats_left = 90
+    print("Checkpoint X:", seats_left)
+
+def cancel_booking():
+    global seats_left
+    seats_left = seats_left + 15
+    print("Checkpoint Y:", seats_left)
+
+reserve_table()
+cancel_booking()
+print("Checkpoint Z:", seats_left)</textarea>
+            </div>
+          </div>
+          <div class="py-console">
+            <div class="py-console-bar">
+              <span>Console Output</span>
+              <span class="py-status">Ready</span>
+            </div>
+            <pre class="py-output">Checkpoint X: 90
+Checkpoint Y: 135
+Checkpoint Z: 135</pre>
+            <div class="py-scope-inspector"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Trace Table Checker -->
+        <div class="trace-checker">
+          <h3>Interactive Trace Table Check</h3>
+          <p class="muted-text">Fill in the predicted value of <code>seats_left</code> at each checkpoint (try before clicking Run above!):</p>
+          <div class="table-wrap">
+            <table class="notes-table trace-table">
+              <thead>
+                <tr>
+                  <th>Location</th>
+                  <th>Variable Name</th>
+                  <th>Scope Accessed</th>
+                  <th>Your Predicted Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Checkpoint X</td>
+                  <td><code>seats_left</code></td>
+                  <td>Local (inside <code>reserve_table</code>)</td>
+                  <td>
+                    <input type="text" class="trace-input no-print" data-answer="90" placeholder="?" aria-label="Checkpoint X value" />
+                    <span class="print-blank only-print">90</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Checkpoint Y</td>
+                  <td><code>seats_left</code></td>
+                  <td>Global (via <code>global</code> in <code>cancel_booking</code>)</td>
+                  <td>
+                    <input type="text" class="trace-input no-print" data-answer="135" placeholder="?" aria-label="Checkpoint Y value" />
+                    <span class="print-blank only-print">135</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Checkpoint Z</td>
+                  <td><code>seats_left</code></td>
+                  <td>Global (main program)</td>
+                  <td>
+                    <input type="text" class="trace-input no-print" data-answer="135" placeholder="?" aria-label="Checkpoint Z value" />
+                    <span class="print-blank only-print">135</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="trace-actions no-print">
+            <button id="checkTraceBtn" class="btn btn-primary" type="button">Check Trace Table</button>
+            <button id="showTraceAnsBtn" class="btn btn-secondary" type="button">Show Explanation</button>
+            <span id="traceFeedback" class="feedback-msg"></span>
+          </div>
+          <div id="traceExplanation" class="callout callout-info hidden">
+            <strong>HKDSE Model Explanation:</strong>
+            <ul>
+              <li>At <strong>Checkpoint X</strong>, <code>reserve_table()</code> creates a <strong>local variable</strong> <code>seats_left = 90</code>, which <strong>shadows</strong> the global variable because <strong>local scope takes precedence</strong>. They occupy <strong>independent memory locations</strong>, so global <code>seats_left</code> stays <code>120</code>.</li>
+              <li>At <strong>Checkpoint Y</strong>, <code>cancel_booking()</code> uses <code>global seats_left</code>, so it modifies the global variable directly from <code>120</code> to <code>135</code>.</li>
+              <li>At <strong>Checkpoint Z</strong>, the main program reads the updated global <code>seats_left</code>, which is <code>135</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="exam-keywords">
+          <h3>HKDSE Exam Marking-Scheme Keywords Checklist</h3>
+          <div class="keyword-chips">
+            <span class="kw-chip">local variable</span>
+            <span class="kw-chip">global variable</span>
+            <span class="kw-chip">shadows the global variable</span>
+            <span class="kw-chip">local scope takes precedence</span>
+            <span class="kw-chip">independent memory locations</span>
+            <span class="kw-chip">destroyed once sub-program finishes</span>
+            <span class="kw-chip">Error / Crash (NameError)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 8: Self-Check Quiz -->
+      <section id="self-check" class="card section-block">
+        <div class="section-header">
+          <span class="section-num">08</span>
+          <h2>Interactive Self-Check Quiz</h2>
+        </div>
+        <p>Test your mastery with 4 original Form 5 questions. Click an option to get instant marking-scheme feedback, then solve the coding challenge in Question 4.</p>
+
+        <div class="quiz-list">
+          <!-- Q1 -->
+          <div class="quiz-item" data-correct="b">
+            <div class="quiz-q">
+              <strong>Q1.</strong> Consider a weather app: <code>temp = 28</code> in the main program, and inside <code>def indoor_mode():</code> it runs <code>temp = 22</code> without using <code>global</code>. After calling <code>indoor_mode()</code>, what does <code>print(temp)</code> in the main program output?
+            </div>
+            <div class="quiz-options">
+              <button class="quiz-opt" data-opt="a" type="button">A. 22, because functions always overwrite variables with the same name.</button>
+              <button class="quiz-opt" data-opt="b" type="button">B. 28, because <code>temp = 22</code> creates a separate local variable that shadows the global one.</button>
+              <button class="quiz-opt" data-opt="c" type="button">C. NameError, because <code>temp</code> is destroyed when <code>indoor_mode()</code> ends.</button>
+              <button class="quiz-opt" data-opt="d" type="button">D. 50, because Python adds local and global values together.</button>
+            </div>
+            <div class="quiz-feedback" aria-live="polite"></div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="quiz-item" data-correct="c">
+            <div class="quiz-q">
+              <strong>Q2.</strong> Inside <code>def calc_bill():</code>, a student creates <code>tax_rate = 0.05</code>. After calling <code>calc_bill()</code>, the main program runs <code>print(tax_rate)</code>. What happens and why?
+            </div>
+            <div class="quiz-options">
+              <button class="quiz-opt" data-opt="a" type="button">A. Prints 0.05 because <code>calc_bill()</code> already executed.</button>
+              <button class="quiz-opt" data-opt="b" type="button">B. Prints None because <code>calc_bill()</code> has no return statement.</button>
+              <button class="quiz-opt" data-opt="c" type="button">C. Error / Crash (<code>NameError</code>), because <code>tax_rate</code> is a local variable destroyed once <code>calc_bill()</code> finishes execution.</button>
+              <button class="quiz-opt" data-opt="d" type="button">D. Prints 0 because uninitialized variables default to zero.</button>
+            </div>
+            <div class="quiz-feedback" aria-live="polite"></div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="quiz-item" data-correct="a">
+            <div class="quiz-q">
+              <strong>Q3.</strong> Given <code>ticket_count = 10</code> globally, a function runs <code>ticket_count = ticket_count - 1</code> without declaring <code>global ticket_count</code>. Why does Python raise <code>UnboundLocalError</code>?
+            </div>
+            <div class="quiz-options">
+              <button class="quiz-opt" data-opt="a" type="button">A. Assigning to <code>ticket_count</code> inside the function marks it as local, so reading it before assignment fails.</button>
+              <button class="quiz-opt" data-opt="b" type="button">B. Global integers cannot be subtracted inside functions.</button>
+              <button class="quiz-opt" data-opt="c" type="button">C. <code>ticket_count</code> must be passed as a string first.</button>
+              <button class="quiz-opt" data-opt="d" type="button">D. Local variables cannot use the <code>-</code> operator.</button>
+            </div>
+            <div class="quiz-feedback" aria-live="polite"></div>
+          </div>
+
+          <!-- Q4: Coding Challenge -->
+          <div class="quiz-challenge">
+            <div class="quiz-q">
+              <strong>Q4 (Interactive Coding Challenge).</strong> Modify <code>restock_warehouse()</code> below so that running the program updates the global <code>warehouse_stock</code> from <code>100</code> to <code>145</code> and prints <code>145</code>. (Hint: use <code>global</code> and <code>crate_qty</code>!)
+            </div>
+
+            <div class="py-lab" data-lab-id="lab-quiz">
+              <div class="py-lab-header">
+                <div class="py-lab-title">
+                  <span class="dot"></span>
+                  <span>Challenge — Fix <code>restock_warehouse()</code></span>
+                </div>
+                <div class="py-lab-controls no-print">
+                  <button class="lab-btn lab-theme-btn" type="button">☀ Light</button>
+                  <button class="lab-btn lab-copy-btn" type="button">Copy</button>
+                  <button class="lab-btn lab-reset-btn" type="button">↺ Reset</button>
+                  <button class="lab-btn lab-run-btn" type="button">▶ Run</button>
+                </div>
+              </div>
+              <div class="py-editor-wrap">
+                <div class="py-gutter" aria-hidden="true"></div>
+                <div class="py-code-stage">
+                  <pre class="py-highlight" aria-hidden="true"><code></code></pre>
+                  <textarea class="py-textarea" spellcheck="false" aria-label="Python code editor for Challenge Q4">warehouse_stock = 100
+
+def restock_warehouse():
+    # TODO: Add the global keyword and update warehouse_stock by crate_qty
+    crate_qty = 45
+    warehouse_stock = 45
+
+restock_warehouse()
+print(warehouse_stock)</textarea>
+                </div>
+              </div>
+              <div class="py-console">
+                <div class="py-console-bar">
+                  <span>Console Output</span>
+                  <span class="py-status">Ready</span>
+                </div>
+                <pre class="py-output">100</pre>
+                <div class="py-scope-inspector"></div>
+              </div>
+            </div>
+
+            <div class="challenge-actions no-print">
+              <button id="verifyChallengeBtn" class="btn btn-primary" type="button">Verify Challenge Solution</button>
+              <span id="challengeFeedback" class="feedback-msg"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Form 5 HKDSE ICT • Elective C Ch.4 Interactive Study Notes • Variable Scope (Global &amp; Local)</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="python-runner.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
